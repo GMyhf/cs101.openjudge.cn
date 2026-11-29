@@ -46,9 +46,10 @@ HAS_FILE_BASED_DOTNET = dotnet_file_based_app_available()
 # 这是「这台机器能不能做这件事」的问题，不是判题逻辑的问题，
 # **而为了让 CI 变绿去放宽沙箱限额，是红线 1 明确禁止的**（CI 不该反过来定义安全边界）。
 #
-# 只认这一个签名，且只在它出现时跳过：判题器自己坏掉不会产生这句话。
+# 只认已确认的运行环境签名：判题器自己的普通错误不能因此被跳过。
 # 一条「永远不会红的检查」比没有检查更糟，所以宁可窄。
 DOTNET_JIT_UNAVAILABLE = "Failed to load JIT compiler"
+DOTNET_ICU_UNAVAILABLE = "Couldn't find a valid ICU package installed on the system."
 
 
 def skip_if_dotnet_cannot_run(case, result):
@@ -57,9 +58,31 @@ def skip_if_dotnet_cannot_run(case, result):
     两条 C# 用例都要先过这一关。**尤其是那条期望 Runtime Error 的** ——
     JIT 加载失败本身就是 Runtime Error，不先看一眼消息，它会「因为全坏了而通过」。
     """
-    if DOTNET_JIT_UNAVAILABLE in str(result.get("message", "")):
-        case.skipTest("这台机器的 .NET 在判题沙箱里加载不了 JIT："
-                      + str(result.get("message", "")).strip())
+    message = str(result.get("message", ""))
+    if DOTNET_JIT_UNAVAILABLE in message:
+        case.skipTest("这台机器的 .NET 在判题沙箱里加载不了 JIT：" + message.strip())
+    if (result.get("status") == "Runtime Error" and DOTNET_ICU_UNAVAILABLE in message
+            and "System.Globalization" in message):
+        # 2026-11-29 GitHub runner 的 SDK 能编译，受限运行时却在 ICU 初始化时崩溃。
+        # 这是另一种可选工具链运行环境不可用，不为 CI 放宽地址空间或子进程环境。
+        case.skipTest("这台机器的 .NET 在判题沙箱里无法初始化 ICU：" + message.strip())
+
+
+class DotnetRuntimeCapabilityTests(unittest.TestCase):
+    def test_confirmed_runtime_initialization_failures_are_skipped(self):
+        for message in (DOTNET_JIT_UNAVAILABLE,
+                        DOTNET_ICU_UNAVAILABLE + "\n at System.Globalization.GlobalizationMode"):
+            with self.subTest(message=message), self.assertRaises(unittest.SkipTest):
+                skip_if_dotnet_cannot_run(unittest.TestCase(), {"status": "Runtime Error", "message": message})
+
+    def test_program_and_compilation_errors_are_not_skipped_as_icu_failures(self):
+        for result in ({"status": "Runtime Error", "message": "System.Exception: T001"},
+                       {"status": "Runtime Error", "message": DOTNET_ICU_UNAVAILABLE},
+                       {"status": "Compile Error", "message": DOTNET_ICU_UNAVAILABLE + " System.Globalization"}):
+            with self.subTest(result=result):
+                probe = mock.Mock()
+                skip_if_dotnet_cannot_run(probe, result)
+                probe.skipTest.assert_not_called()
 
 
 FIXTURE_MIRROR = Path(__file__).resolve().parent / "fixtures" / "mirror"
