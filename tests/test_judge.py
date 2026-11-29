@@ -435,7 +435,7 @@ class SandboxContractTests(unittest.TestCase):
         self.assertEqual(seen[resource.RLIMIT_AS], (768 * 1024 * 1024, 768 * 1024 * 1024))
 
     def test_per_problem_limit_is_never_stricter_than_the_old_flat_four_seconds(self):
-        """下限：题目限时再短，也不能比改动前更严。
+        """单文件 CPU 下限仍为 4 秒，已知总限时的整次保底只给一次。
 
         改动前一律 4s。若照搬题面（很多题只给 1000ms），今天能过的提交明天会突然挂 ——
         我们的机器和语言组合本来就比平台慢，题面那个数字不是给我们这套环境定的。
@@ -445,9 +445,72 @@ class SandboxContractTests(unittest.TestCase):
                                    {"1": {"total_ms": stated_ms, "case_ms": None}}):
                 self.assertGreaterEqual(judge_module.case_seconds(1, "cpp", 1), 4,
                                         f"{stated_ms}ms 被判严了")
-                # 整次预算也不能比改动前（每组 4s、整次无上限）更严
-                self.assertGreaterEqual(
-                    judge_module.total_budget_seconds(1, "cpp", 21), 21 * 4, f"{stated_ms}ms")
+                # 总量保底只给一次，拆成 21 个文件不能扩大已知总限时。
+                self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 21), 4)
+
+    def test_total_budget_does_not_grow_when_total_limit_is_known(self):
+        with mock.patch.object(judge_module, "LIMITS_CACHE",
+                               {"1384": {"total_ms": 1000, "case_ms": None}}):
+            for count in (1, 40, 150):
+                self.assertEqual(judge_module.total_budget_seconds(1384, "python", count), 10)
+                self.assertEqual(judge_module.total_budget_seconds(1384, "cpp", count), 4)
+        with mock.patch.object(judge_module, "LIMITS_CACHE",
+                               {"1": {"total_ms": None, "case_ms": 2000}}):
+            self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 5), 10)
+        with mock.patch.object(judge_module, "LIMITS_CACHE", {"__missing__": True}):
+            self.assertEqual(judge_module.total_budget_seconds(1, "python", 5), 20)
+
+    def test_last_file_and_checker_cannot_exceed_total_budget(self):
+        """用可控时钟复现最后一组超额；普通题、交互题和特判都不能漏检。"""
+        original = judge_module.catalog_item(BOOK, PROBLEM)
+        for mode in ("ordinary", "interactive", "checker"):
+            with self.subTest(mode=mode):
+                clock = [0.0]
+                timeouts = []
+                item = dict(original)
+                if mode == "interactive":
+                    item["interactor"] = "unused.py"
+                if mode == "checker":
+                    item["special_checker"] = "unused"
+
+                def run(command, **kwargs):
+                    timeouts.append(kwargs["timeout"])
+                    clock[0] += 0.3 if mode == "checker" else 0.6
+                    answer = str(sum(map(int, kwargs["stdin"].split()))) + "\n"
+                    return subprocess.CompletedProcess(command, 0, answer.encode(), b"")
+
+                def interact(*args, **kwargs):
+                    timeouts.append(kwargs["wall_timeout"])
+                    clock[0] += 0.6
+                    return {"outcome": "accepted", "memory_kb": 1, "time_ms": 600}
+
+                def check(*args):
+                    clock[0] += 0.3
+                    return True
+
+                with mock.patch.object(judge_module, "catalog_item", return_value=item), \
+                     mock.patch.object(judge_module, "prepare_program", return_value=(["unused"], None)), \
+                     mock.patch.object(judge_module, "total_budget_seconds", return_value=1), \
+                     mock.patch.object(judge_module.time, "perf_counter", side_effect=lambda: clock[0]), \
+                     mock.patch.object(judge_module, "_run", side_effect=run), \
+                     mock.patch.object(judge_module, "run_interactive", side_effect=interact), \
+                     mock.patch.object(judge_module, "special_output_matches", side_effect=check):
+                    result = judge(BOOK, PROBLEM, "python", SUM_SOURCE)
+                self.assertEqual(result["status"], "Time Limit Exceeded")
+                self.assertEqual(result["case"], 2)
+                self.assertIn("总预算", result["message"])
+                self.assertAlmostEqual(timeouts[0], 1)
+                self.assertAlmostEqual(timeouts[1], 0.4)
+
+    def test_remaining_budget_interrupts_a_running_file(self):
+        slow = "import time\ntime.sleep(2)\nprint(3)\n"
+        with mock.patch.object(judge_module, "total_budget_seconds", return_value=0.15):
+            started = time.perf_counter()
+            result = judge(BOOK, PROBLEM, "python", slow)
+            elapsed = time.perf_counter() - started
+        self.assertEqual(result["status"], "Time Limit Exceeded")
+        self.assertIn("总预算", result["message"])
+        self.assertLess(elapsed, 1.5, "不能等到单文件的 5 秒护栏才停止")
 
     def test_per_problem_limit_is_capped(self):
         """上限：65536ms 那种题不能真给 65 秒，否则一次提交就能占住服务器。"""

@@ -247,6 +247,63 @@ class SubmitTemplateTests(unittest.TestCase):
                     "__STATEMENT_TITLE__", "__STATEMENT_PARAMS__", "__SAMPLE_JSON__",
                     "__STATEMENT_CONTENT__", "__THEME_HEAD__")
 
+    def test_submission_displays_effective_limits_and_language_changes(self):
+        """渲染真实页面，再运行语言切换和草稿恢复，防止界面仍停留在旧语言。"""
+        import json
+        import shutil
+        import subprocess
+        from unittest import mock
+        import judge
+        import server
+        handler = object.__new__(server.Handler)
+        item = {"book": "practice", "id": "01384", "test_cases": [{}] * 40}
+        parts = ("Piggy-Bank", "<dt>总时间限制:</dt><dd>1000ms</dd>"
+                 "<dt>内存限制:</dt><dd>65536kB</dd>", "题面", "")
+        with mock.patch.object(server, "catalog_raw", return_value={"problems": [item]}), \
+             mock.patch.object(server.Handler, "problem_parts", return_value=parts), \
+             mock.patch.object(server.Handler, "sample_payload", return_value={}), \
+             mock.patch.object(server, "editor_language_options", return_value=""), \
+             mock.patch.object(judge, "LIMITS_CACHE", {"1384": {"total_ms": 1000}}):
+            page = handler.submission_page(None, "practice", "01384")
+        limits = json.loads(re.search(r"const JUDGE_LIMITS = (.*);", page)[1])
+        self.assertEqual(limits["python"]["total_s"], 10)
+        self.assertEqual(limits["pypy3"]["total_s"], 4)
+        self.assertEqual(limits["cpp"]["total_s"], 4)
+        self.assertEqual(limits["python"]["memory_mib"], 768)
+        self.assertEqual(limits["csharp"]["memory_mib"], 1536)
+        for node, expected in (("Total", 10), ("Cpu", 10), ("Wall", 11), ("Memory", 768)):
+            self.assertIn(f'id="limit{node}">{expected}</span>', page)
+        self.assertIn("上游总时间限制:", page)
+        self.assertIn("上游内存限制:", page)
+        self.assertNotIn("__JUDGE_LIMITS_JSON__", page)
+        if not shutil.which("node"):
+            return   # 仅有 Python 时仍验证服务端渲染
+        function = page[page.index("function updateLimits() {"):page.index("const CLS =")]
+        listener = re.search(r'form.language.addEventListener\("change", .*', page)[0]
+        startup = page[page.index("restoreDraft();\npaintEditor();"):page.index("updateLimits();", page.index("restoreDraft();\npaintEditor();")) + len("updateLimits();")]
+        harness = ('const JUDGE_LIMITS = ' + json.dumps(limits) + ';\n'
+                   'let onChange; const nodes = {};\n'
+                   'const document = {getElementById: id => nodes[id] ||= {}};\n'
+                   'const form = {language: {value: "python", addEventListener: (_, fn) => onChange = fn}};\n'
+                   'const saveDraft = () => {}, paintEditor = () => {};\n'
+                   'const restoreDraft = () => form.language.value = "pypy3";\n'
+                   + function + listener + '\n' + startup + '\n'
+                   'if (nodes.limitTotal.textContent !== 4 || nodes.limitCpu.textContent !== 4) process.exit(1);\n'
+                   'form.language.value = "csharp"; onChange();\n'
+                   'if (nodes.limitMemory.textContent !== 1536) process.exit(2);\n'
+                   'form.language.value = "python"; onChange();\n'
+                   'if (nodes.limitTotal.textContent !== 10 || nodes.limitMemory.textContent !== 768) process.exit(3);\n')
+        result = subprocess.run(["node", "--input-type=module", "-e", harness], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # 线上旧进程会热加载模板：未替换的新占位符也必须是合法 JS，且不操作不存在的节点。
+        template = server.submit_page_template()
+        declaration = re.search(r"const JUDGE_LIMITS = .*;", template)[0]
+        legacy = (declaration + '\nconst form = {language: {value: "python"}};\n'
+                  'const document = {getElementById: () => {throw Error("旧页面没有限制节点");}};\n'
+                  + function + '\nupdateLimits();\n')
+        result = subprocess.run(["node", "--input-type=module", "-e", legacy], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_template_lives_on_disk(self):
         """整页工作台不得再回到 `server.py` 里。
 

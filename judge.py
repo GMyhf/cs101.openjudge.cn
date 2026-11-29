@@ -104,14 +104,14 @@ def total_budget_seconds(number, language, case_count):
     """整次提交的墙钟预算（秒）。
 
     用**总时间限制**（所有测试点之和），乘语言倍率。只给了单点限时的，按
-    `单点 × 组数` 折算。下限取 `case_count × CASE_FLOOR_S` —— 改动前是每组 4s、
-    整次无上限，这条保证新预算**绝不比改动前更严**。
+    `单点 × 组数` 折算。已知限时的总预算保底 4 秒，不因拆分文件而增加；
+    缺少限时时仍按每文件 4 秒兜底。
     """
     row = problem_limits(number) or {}
     multiplier = LANGUAGE_TIME_MULTIPLIER.get(str(language).lower(), 1)
     stated = row.get("total_ms") or ((row.get("case_ms") or 0) * max(1, case_count))
     scaled = stated * multiplier / 1000
-    floor = max(1, case_count) * CASE_FLOOR_S
+    floor = CASE_FLOOR_S if stated else max(1, case_count) * CASE_FLOOR_S
     return min(TOTAL_HARD_CAP_S, max(floor, scaled))
 
 
@@ -127,6 +127,15 @@ def case_seconds(number, language="python", case_count=1):
         return CASE_FLOOR_S
     multiplier = LANGUAGE_TIME_MULTIPLIER.get(str(language).lower(), 1)
     return int(max(CASE_FLOOR_S, min(CASE_CAP_S, stated * multiplier / 1000)))
+
+
+def execution_limits(number, language, case_count, interactive=False):
+    """页面展示和判题共用实际限制；内存为地址空间上限。"""
+    cpu = case_seconds(number, language, case_count)
+    return {"total_s": total_budget_seconds(number, language, case_count),
+            "case_cpu_s": cpu, "case_wall_s": 2 * cpu + 2 if interactive else cpu + 1,
+            "memory_mib": DOTNET_ADDRESS_SPACE // (1024 * 1024) if language in DOTNET_LANGUAGES else 768,
+            "file_bytes": DOTNET_FILE_SIZE if language in DOTNET_LANGUAGES else 2 * 1024 * 1024}
 
 
 def _limits(cpu_seconds=CASE_FLOOR_S, address_space_bytes=768 * 1024 * 1024,
@@ -965,13 +974,15 @@ def _drain(source_fd, keep):
 
 
 def run_interactive(command, interactor, input_data, answer_data, cwd, cpu_seconds,
-                    address_space_bytes, file_size_bytes, keep_transcript=False):
+                    address_space_bytes, file_size_bytes, keep_transcript=False, wall_timeout=None):
     """学生程序与 interactor 对跑一组，判题器居中转发（好限制输出量、留交互记录）。
 
     返回 dict：outcome ∈ {accepted, wrong, tle, re, ole, judge_error}，另带 message、
     student_returncode、time_ms、memory_kb、stderr、transcript。
     """
     wall_seconds = 2 * cpu_seconds + 2          # 交互题等对方回应不耗 CPU，墙钟给到两倍
+    if wall_timeout is not None:
+        wall_seconds = min(wall_seconds, wall_timeout)
     with tempfile.TemporaryDirectory(prefix="cs101-interact-") as temp:
         jury = Path(temp)
         (jury / "input.txt").write_bytes(input_data)
@@ -1114,32 +1125,44 @@ def _judge(item, book, problem_id, language, source, collect_case_times):
         last_metrics = {}
         digits = re.search(r"(\d+)$", str(problem_id))
         number = int(digits.group(1)) if digits else None
-        budget_seconds = total_budget_seconds(number, language, len(cases))
-        cpu_seconds = case_seconds(number, language, len(cases))
+        limits = execution_limits(number, language, len(cases), bool(item.get("interactor")))
+        budget_seconds = limits["total_s"]
+        cpu_seconds = limits["case_cpu_s"]
+        deadline = overall_started + budget_seconds
+
+        def total_timeout(index):
+            return {"status": "Time Limit Exceeded", "case": index,
+                    "time_ms": round((time.perf_counter() - overall_started) * 1000),
+                    "memory_kb": peak_memory,
+                    "message": f"整次提交超过 {budget_seconds:g} 秒总预算"
+                               f"（{language} 倍率 ×{LANGUAGE_TIME_MULTIPLIER.get(language, 1)}）。"}
+
         case_timings = []
         for index, case in enumerate(cases, 1):
             # 题面的限时语义是「所有测试点之和」，所以总量这一层必须真的存在；
             # 同时它也是服务器的护栏 —— 改动前整次提交是无界的（150 组 × 5s = 750 秒）。
-            if time.perf_counter() - overall_started > budget_seconds:
-                return {"status": "Time Limit Exceeded", "case": index,
-                        "time_ms": round((time.perf_counter() - overall_started) * 1000),
-                        "memory_kb": peak_memory,
-                        "message": f"整次提交超过 {budget_seconds:.0f} 秒总预算"
-                                   f"（{language} 倍率 ×{LANGUAGE_TIME_MULTIPLIER.get(language, 1)}）。"}
+            if time.perf_counter() >= deadline:
+                return total_timeout(index)
             input_data = (MIRROR / case["input"]).read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
             expected = (MIRROR / case["output"]).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
-            run_address_space = DOTNET_ADDRESS_SPACE if language in DOTNET_LANGUAGES else 768 * 1024 * 1024
-            run_file_size = DOTNET_FILE_SIZE if language in DOTNET_LANGUAGES else 2 * 1024 * 1024
+            run_address_space = limits["memory_mib"] * 1024 * 1024
+            run_file_size = limits["file_bytes"]
+            remaining = deadline - time.perf_counter()
+            if remaining <= 0:
+                return total_timeout(index)
+            wall_timeout = min(limits["case_wall_s"], remaining)
             if item.get("interactor"):
                 outcome = run_interactive(command, item["interactor"], input_data,
                                           (MIRROR / case["output"]).read_bytes(), work, cpu_seconds,
-                                          run_address_space, run_file_size)
+                                          run_address_space, run_file_size, wall_timeout=wall_timeout)
                 if collect_case_times:
                     case_timings.append({"case": index, "time_ms": outcome["time_ms"],
                                          "case_limit_ms": cpu_seconds * 1000,
                                          "ratio": round(outcome["time_ms"] / (cpu_seconds * 1000), 4)})
                 peak_memory = max(peak_memory, outcome["memory_kb"])
                 last_metrics = {"time_ms": round((time.perf_counter() - overall_started) * 1000), "memory_kb": peak_memory}
+                if time.perf_counter() >= deadline:
+                    return total_timeout(index)
                 verdict = INTERACTIVE_VERDICTS[outcome["outcome"]]
                 if verdict != "Accepted":
                     row = {"status": verdict, "case": index, **last_metrics}
@@ -1151,10 +1174,12 @@ def _judge(item, book, problem_id, language, source, collect_case_times):
                     return row
                 continue
             case_started = time.perf_counter()
-            try: result = _run(command, stdin=input_data, cwd=work, timeout=cpu_seconds + 1,
+            try: result = _run(command, stdin=input_data, cwd=work, timeout=wall_timeout,
                                cpu_seconds=cpu_seconds, address_space_bytes=run_address_space,
                                file_size_bytes=run_file_size)
             except subprocess.TimeoutExpired:
+                if remaining <= limits["case_wall_s"]:
+                    return total_timeout(index)
                 return {"status": "Time Limit Exceeded", "case": index, "time_ms": round((time.perf_counter() - overall_started) * 1000),
                         "memory_kb": int(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss),
                         "message": f"单组测试超过 {cpu_seconds + 1} 秒。"}
@@ -1169,6 +1194,8 @@ def _judge(item, book, problem_id, language, source, collect_case_times):
             memory_kb = int(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
             peak_memory = max(peak_memory, memory_kb)
             last_metrics = {"time_ms": round((time.perf_counter() - overall_started) * 1000), "memory_kb": peak_memory}
+            if time.perf_counter() >= deadline:
+                return total_timeout(index)
             actual = result.stdout.decode(errors="replace")
             metrics = {"time_ms": round((time.perf_counter() - overall_started) * 1000), "memory_kb": peak_memory}
             if len(actual.encode()) > 2 * 1024 * 1024: return {"status": "Output Limit Exceeded", "case": index, **metrics}
@@ -1192,6 +1219,10 @@ def _judge(item, book, problem_id, language, source, collect_case_times):
                                     **({"message": checker_message} if checker_message else {}),
                                     "actual_output": {"text": actual[:4000], "truncated": len(actual) > 4000,
                                                       "total_lines": len(actual.splitlines()), "total_chars": len(actual)}}
+        # 最后一组的输出比较或特判也计入总预算。
+        if time.perf_counter() >= deadline:
+            return total_timeout(len(cases))
+        last_metrics["time_ms"] = round((time.perf_counter() - overall_started) * 1000)
     accepted = {"status": "Accepted", "cases": len(cases), **last_metrics}
     if collect_case_times:
         max_case = max(case_timings, key=lambda row: row["ratio"])
