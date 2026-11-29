@@ -46,9 +46,10 @@ HAS_FILE_BASED_DOTNET = dotnet_file_based_app_available()
 # 这是「这台机器能不能做这件事」的问题，不是判题逻辑的问题，
 # **而为了让 CI 变绿去放宽沙箱限额，是红线 1 明确禁止的**（CI 不该反过来定义安全边界）。
 #
-# 只认这一个签名，且只在它出现时跳过：判题器自己坏掉不会产生这句话。
+# 只认已确认的运行环境签名：判题器自己的普通错误不能因此被跳过。
 # 一条「永远不会红的检查」比没有检查更糟，所以宁可窄。
 DOTNET_JIT_UNAVAILABLE = "Failed to load JIT compiler"
+DOTNET_ICU_UNAVAILABLE = "Couldn't find a valid ICU package installed on the system."
 
 
 def skip_if_dotnet_cannot_run(case, result):
@@ -57,9 +58,31 @@ def skip_if_dotnet_cannot_run(case, result):
     两条 C# 用例都要先过这一关。**尤其是那条期望 Runtime Error 的** ——
     JIT 加载失败本身就是 Runtime Error，不先看一眼消息，它会「因为全坏了而通过」。
     """
-    if DOTNET_JIT_UNAVAILABLE in str(result.get("message", "")):
-        case.skipTest("这台机器的 .NET 在判题沙箱里加载不了 JIT："
-                      + str(result.get("message", "")).strip())
+    message = str(result.get("message", ""))
+    if DOTNET_JIT_UNAVAILABLE in message:
+        case.skipTest("这台机器的 .NET 在判题沙箱里加载不了 JIT：" + message.strip())
+    if (result.get("status") == "Runtime Error" and DOTNET_ICU_UNAVAILABLE in message
+            and "System.Globalization" in message):
+        # 2026-11-29 GitHub runner 的 SDK 能编译，受限运行时却在 ICU 初始化时崩溃。
+        # 这是另一种可选工具链运行环境不可用，不为 CI 放宽地址空间或子进程环境。
+        case.skipTest("这台机器的 .NET 在判题沙箱里无法初始化 ICU：" + message.strip())
+
+
+class DotnetRuntimeCapabilityTests(unittest.TestCase):
+    def test_confirmed_runtime_initialization_failures_are_skipped(self):
+        for message in (DOTNET_JIT_UNAVAILABLE,
+                        DOTNET_ICU_UNAVAILABLE + "\n at System.Globalization.GlobalizationMode"):
+            with self.subTest(message=message), self.assertRaises(unittest.SkipTest):
+                skip_if_dotnet_cannot_run(unittest.TestCase(), {"status": "Runtime Error", "message": message})
+
+    def test_program_and_compilation_errors_are_not_skipped_as_icu_failures(self):
+        for result in ({"status": "Runtime Error", "message": "System.Exception: T001"},
+                       {"status": "Runtime Error", "message": DOTNET_ICU_UNAVAILABLE},
+                       {"status": "Compile Error", "message": DOTNET_ICU_UNAVAILABLE + " System.Globalization"}):
+            with self.subTest(result=result):
+                probe = mock.Mock()
+                skip_if_dotnet_cannot_run(probe, result)
+                probe.skipTest.assert_not_called()
 
 
 FIXTURE_MIRROR = Path(__file__).resolve().parent / "fixtures" / "mirror"
@@ -435,7 +458,7 @@ class SandboxContractTests(unittest.TestCase):
         self.assertEqual(seen[resource.RLIMIT_AS], (768 * 1024 * 1024, 768 * 1024 * 1024))
 
     def test_per_problem_limit_is_never_stricter_than_the_old_flat_four_seconds(self):
-        """下限：题目限时再短，也不能比改动前更严。
+        """本站数据比上游多，单文件 CPU 和整次预算都保留原有保底。
 
         改动前一律 4s。若照搬题面（很多题只给 1000ms），今天能过的提交明天会突然挂 ——
         我们的机器和语言组合本来就比平台慢，题面那个数字不是给我们这套环境定的。
@@ -445,9 +468,75 @@ class SandboxContractTests(unittest.TestCase):
                                    {"1": {"total_ms": stated_ms, "case_ms": None}}):
                 self.assertGreaterEqual(judge_module.case_seconds(1, "cpp", 1), 4,
                                         f"{stated_ms}ms 被判严了")
-                # 整次预算也不能比改动前（每组 4s、整次无上限）更严
-                self.assertGreaterEqual(
-                    judge_module.total_budget_seconds(1, "cpp", 21), 21 * 4, f"{stated_ms}ms")
+                self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 21), 84)
+
+    def test_total_budget_preserves_file_floor_and_language_multipliers(self):
+        with mock.patch.object(judge_module, "LIMITS_CACHE",
+                               {"1384": {"total_ms": 1000, "case_ms": None}}):
+            for count in (1, 40, 150):
+                floor = min(300, count * 4)
+                self.assertEqual(judge_module.total_budget_seconds(1384, "python", count), max(10, floor))
+                self.assertEqual(judge_module.total_budget_seconds(1384, "cpp", count), floor)
+                self.assertEqual(judge_module.case_seconds(1384, "python", count), 10)
+                self.assertEqual(judge_module.case_seconds(1384, "pypy3", count), 4)
+                self.assertEqual(judge_module.case_seconds(1384, "cpp", count), 4)
+        with mock.patch.object(judge_module, "LIMITS_CACHE",
+                               {"1": {"total_ms": None, "case_ms": 2000}}):
+            self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 5), 20)
+        with mock.patch.object(judge_module, "LIMITS_CACHE", {"__missing__": True}):
+            self.assertEqual(judge_module.total_budget_seconds(1, "python", 5), 20)
+
+    def test_last_file_and_checker_cannot_exceed_total_budget(self):
+        """用可控时钟复现最后一组超额；普通题、交互题和特判都不能漏检。"""
+        original = judge_module.catalog_item(BOOK, PROBLEM)
+        for mode in ("ordinary", "interactive", "checker"):
+            with self.subTest(mode=mode):
+                clock = [0.0]
+                timeouts = []
+                item = dict(original)
+                if mode == "interactive":
+                    item["interactor"] = "unused.py"
+                if mode == "checker":
+                    item["special_checker"] = "unused"
+
+                def run(command, **kwargs):
+                    timeouts.append(kwargs["timeout"])
+                    clock[0] += 0.3 if mode == "checker" else 0.6
+                    answer = str(sum(map(int, kwargs["stdin"].split()))) + "\n"
+                    return subprocess.CompletedProcess(command, 0, answer.encode(), b"")
+
+                def interact(*args, **kwargs):
+                    timeouts.append(kwargs["wall_timeout"])
+                    clock[0] += 0.6
+                    return {"outcome": "accepted", "memory_kb": 1, "time_ms": 600}
+
+                def check(*args):
+                    clock[0] += 0.3
+                    return True
+
+                with mock.patch.object(judge_module, "catalog_item", return_value=item), \
+                     mock.patch.object(judge_module, "prepare_program", return_value=(["unused"], None)), \
+                     mock.patch.object(judge_module, "total_budget_seconds", return_value=1), \
+                     mock.patch.object(judge_module.time, "perf_counter", side_effect=lambda: clock[0]), \
+                     mock.patch.object(judge_module, "_run", side_effect=run), \
+                     mock.patch.object(judge_module, "run_interactive", side_effect=interact), \
+                     mock.patch.object(judge_module, "special_output_matches", side_effect=check):
+                    result = judge(BOOK, PROBLEM, "python", SUM_SOURCE)
+                self.assertEqual(result["status"], "Time Limit Exceeded")
+                self.assertEqual(result["case"], 2)
+                self.assertIn("总预算", result["message"])
+                self.assertAlmostEqual(timeouts[0], 1)
+                self.assertAlmostEqual(timeouts[1], 0.4)
+
+    def test_remaining_budget_interrupts_a_running_file(self):
+        slow = "import time\ntime.sleep(2)\nprint(3)\n"
+        with mock.patch.object(judge_module, "total_budget_seconds", return_value=0.15):
+            started = time.perf_counter()
+            result = judge(BOOK, PROBLEM, "python", slow)
+            elapsed = time.perf_counter() - started
+        self.assertEqual(result["status"], "Time Limit Exceeded")
+        self.assertIn("总预算", result["message"])
+        self.assertLess(elapsed, 1.5, "不能等到单文件的 5 秒护栏才停止")
 
     def test_per_problem_limit_is_capped(self):
         """上限：65536ms 那种题不能真给 65 秒，否则一次提交就能占住服务器。"""
