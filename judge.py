@@ -104,14 +104,14 @@ def total_budget_seconds(number, language, case_count):
     """整次提交的墙钟预算（秒）。
 
     用**总时间限制**（所有测试点之和），乘语言倍率。只给了单点限时的，按
-    `单点 × 组数` 折算。已知限时的总预算保底 4 秒，不因拆分文件而增加；
-    缺少限时时仍按每文件 4 秒兜底。
+    `单点 × 组数` 折算。本站重新生成的数据通常多于上游，因此按每文件 4 秒
+    保底，不能假定本站整套数据与上游计算总量相同。算法性能按足够规模的单文件校准。
     """
     row = problem_limits(number) or {}
     multiplier = LANGUAGE_TIME_MULTIPLIER.get(str(language).lower(), 1)
     stated = row.get("total_ms") or ((row.get("case_ms") or 0) * max(1, case_count))
     scaled = stated * multiplier / 1000
-    floor = CASE_FLOOR_S if stated else max(1, case_count) * CASE_FLOOR_S
+    floor = max(1, case_count) * CASE_FLOOR_S
     return min(TOTAL_HARD_CAP_S, max(floor, scaled))
 
 

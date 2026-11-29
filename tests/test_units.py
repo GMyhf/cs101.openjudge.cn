@@ -266,12 +266,12 @@ class SubmitTemplateTests(unittest.TestCase):
              mock.patch.object(judge, "LIMITS_CACHE", {"1384": {"total_ms": 1000}}):
             page = handler.submission_page(None, "practice", "01384")
         limits = json.loads(re.search(r"const JUDGE_LIMITS = (.*);", page)[1])
-        self.assertEqual(limits["python"]["total_s"], 10)
-        self.assertEqual(limits["pypy3"]["total_s"], 4)
-        self.assertEqual(limits["cpp"]["total_s"], 4)
+        self.assertEqual(limits["python"]["total_s"], 160)
+        self.assertEqual(limits["pypy3"]["total_s"], 160)
+        self.assertEqual(limits["cpp"]["total_s"], 160)
         self.assertEqual(limits["python"]["memory_mib"], 768)
         self.assertEqual(limits["csharp"]["memory_mib"], 1536)
-        for node, expected in (("Total", 10), ("Cpu", 10), ("Wall", 11), ("Memory", 768)):
+        for node, expected in (("Total", 160), ("Cpu", 10), ("Wall", 11), ("Memory", 768)):
             self.assertIn(f'id="limit{node}">{expected}</span>', page)
         self.assertIn("上游总时间限制:", page)
         self.assertIn("上游内存限制:", page)
@@ -288,11 +288,11 @@ class SubmitTemplateTests(unittest.TestCase):
                    'const saveDraft = () => {}, paintEditor = () => {};\n'
                    'const restoreDraft = () => form.language.value = "pypy3";\n'
                    + function + listener + '\n' + startup + '\n'
-                   'if (nodes.limitTotal.textContent !== 4 || nodes.limitCpu.textContent !== 4) process.exit(1);\n'
+                   'if (nodes.limitTotal.textContent !== 160 || nodes.limitCpu.textContent !== 4) process.exit(1);\n'
                    'form.language.value = "csharp"; onChange();\n'
                    'if (nodes.limitMemory.textContent !== 1536) process.exit(2);\n'
                    'form.language.value = "python"; onChange();\n'
-                   'if (nodes.limitTotal.textContent !== 10 || nodes.limitMemory.textContent !== 768) process.exit(3);\n')
+                   'if (nodes.limitTotal.textContent !== 160 || nodes.limitCpu.textContent !== 10 || nodes.limitMemory.textContent !== 768) process.exit(3);\n')
         result = subprocess.run(["node", "--input-type=module", "-e", harness], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         # 线上旧进程会热加载模板：未替换的新占位符也必须是合法 JS，且不操作不存在的节点。

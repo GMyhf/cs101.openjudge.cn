@@ -1,0 +1,1398 @@
+{
+  "updated_at": "2026-11-29T14:15:33.168890+00:00",
+  "python_version": "3.9.21",
+  "policy": {
+    "total_budget": "min(300, max(stated_ms * language_multiplier / 1000, test_files * 4))",
+    "time_multipliers_preserved": true,
+    "address_space_preserved": true,
+    "deployed": false
+  },
+  "reference_audits": [
+    {
+      "book": "practice",
+      "problem": "01384",
+      "test_files": 40,
+      "required_max_case_ratio": 0.75,
+      "references": [
+        {
+          "language": "python",
+          "reference": "data/openjudge/tests/1000-1999/1384_made/samplecode.py",
+          "source_sha256": "39f5acea29adbf298f5a443900441a0a4866545fd1944f49e80ecb2fea3a6327",
+          "limits": {
+            "total_s": 160,
+            "case_cpu_s": 10,
+            "case_wall_s": 11,
+            "memory_mib": 768,
+            "file_bytes": 2097152
+          },
+          "verdict": {
+            "status": "Accepted",
+            "cases": 40,
+            "time_ms": 16147
+          },
+          "timing_audit": {
+            "status": "passed",
+            "required_max_ratio": 0.75,
+            "max_case": {
+              "case": 25,
+              "time_ms": 1813,
+              "case_limit_ms": 10000,
+              "ratio": 0.1813
+            },
+            "cases": [
+              {
+                "case": 1,
+                "time_ms": 17,
+                "case_limit_ms": 10000,
+                "ratio": 0.0017
+              },
+              {
+                "case": 2,
+                "time_ms": 22,
+                "case_limit_ms": 10000,
+                "ratio": 0.0022
+              },
+              {
+                "case": 3,
+                "time_ms": 31,
+                "case_limit_ms": 10000,
+                "ratio": 0.0031
+              },
+              {
+                "case": 4,
+                "time_ms": 20,
+                "case_limit_ms": 10000,
+                "ratio": 0.002
+              },
+              {
+                "case": 5,
+                "time_ms": 19,
+                "case_limit_ms": 10000,
+                "ratio": 0.0019
+              },
+              {
+                "case": 6,
+                "time_ms": 29,
+                "case_limit_ms": 10000,
+                "ratio": 0.0029
+              },
+              {
+                "case": 7,
+                "time_ms": 19,
+                "case_limit_ms": 10000,
+                "ratio": 0.0019
+              },
+              {
+                "case": 8,
+                "time_ms": 19,
+                "case_limit_ms": 10000,
+                "ratio": 0.0019
+              },
+              {
+                "case": 9,
+                "time_ms": 22,
+                "case_limit_ms": 10000,
+                "ratio": 0.0022
+              },
+              {
+                "case": 10,
+                "time_ms": 18,
+                "case_limit_ms": 10000,
+                "ratio": 0.0018
+              },
+              {
+                "case": 11,
+                "time_ms": 26,
+                "case_limit_ms": 10000,
+                "ratio": 0.0026
+              },
+              {
+                "case": 12,
+                "time_ms": 37,
+                "case_limit_ms": 10000,
+                "ratio": 0.0037
+              },
+              {
+                "case": 13,
+                "time_ms": 21,
+                "case_limit_ms": 10000,
+                "ratio": 0.0021
+              },
+              {
+                "case": 14,
+                "time_ms": 21,
+                "case_limit_ms": 10000,
+                "ratio": 0.0021
+              },
+              {
+                "case": 15,
+                "time_ms": 1686,
+                "case_limit_ms": 10000,
+                "ratio": 0.1686
+              },
+              {
+                "case": 16,
+                "time_ms": 827,
+                "case_limit_ms": 10000,
+                "ratio": 0.0827
+              },
+              {
+                "case": 17,
+                "time_ms": 798,
+                "case_limit_ms": 10000,
+                "ratio": 0.0798
+              },
+              {
+                "case": 18,
+                "time_ms": 1683,
+                "case_limit_ms": 10000,
+                "ratio": 0.1683
+              },
+              {
+                "case": 19,
+                "time_ms": 751,
+                "case_limit_ms": 10000,
+                "ratio": 0.0751
+              },
+              {
+                "case": 20,
+                "time_ms": 812,
+                "case_limit_ms": 10000,
+                "ratio": 0.0812
+              },
+              {
+                "case": 21,
+                "time_ms": 1694,
+                "case_limit_ms": 10000,
+                "ratio": 0.1694
+              },
+              {
+                "case": 22,
+                "time_ms": 578,
+                "case_limit_ms": 10000,
+                "ratio": 0.0578
+              },
+              {
+                "case": 23,
+                "time_ms": 865,
+                "case_limit_ms": 10000,
+                "ratio": 0.0865
+              },
+              {
+                "case": 24,
+                "time_ms": 16,
+                "case_limit_ms": 10000,
+                "ratio": 0.0016
+              },
+              {
+                "case": 25,
+                "time_ms": 1813,
+                "case_limit_ms": 10000,
+                "ratio": 0.1813
+              },
+              {
+                "case": 26,
+                "time_ms": 751,
+                "case_limit_ms": 10000,
+                "ratio": 0.0751
+              },
+              {
+                "case": 27,
+                "time_ms": 542,
+                "case_limit_ms": 10000,
+                "ratio": 0.0542
+              },
+              {
+                "case": 28,
+                "time_ms": 547,
+                "case_limit_ms": 10000,
+                "ratio": 0.0547
+              },
+              {
+                "case": 29,
+                "time_ms": 451,
+                "case_limit_ms": 10000,
+                "ratio": 0.0451
+              },
+              {
+                "case": 30,
+                "time_ms": 309,
+                "case_limit_ms": 10000,
+                "ratio": 0.0309
+              },
+              {
+                "case": 31,
+                "time_ms": 134,
+                "case_limit_ms": 10000,
+                "ratio": 0.0134
+              },
+              {
+                "case": 32,
+                "time_ms": 335,
+                "case_limit_ms": 10000,
+                "ratio": 0.0335
+              },
+              {
+                "case": 33,
+                "time_ms": 505,
+                "case_limit_ms": 10000,
+                "ratio": 0.0505
+              },
+              {
+                "case": 34,
+                "time_ms": 574,
+                "case_limit_ms": 10000,
+                "ratio": 0.0574
+              },
+              {
+                "case": 35,
+                "time_ms": 16,
+                "case_limit_ms": 10000,
+                "ratio": 0.0016
+              },
+              {
+                "case": 36,
+                "time_ms": 27,
+                "case_limit_ms": 10000,
+                "ratio": 0.0027
+              },
+              {
+                "case": 37,
+                "time_ms": 29,
+                "case_limit_ms": 10000,
+                "ratio": 0.0029
+              },
+              {
+                "case": 38,
+                "time_ms": 17,
+                "case_limit_ms": 10000,
+                "ratio": 0.0017
+              },
+              {
+                "case": 39,
+                "time_ms": 27,
+                "case_limit_ms": 10000,
+                "ratio": 0.0027
+              },
+              {
+                "case": 40,
+                "time_ms": 21,
+                "case_limit_ms": 10000,
+                "ratio": 0.0021
+              }
+            ]
+          },
+          "ready": true
+        }
+      ],
+      "ready": true
+    },
+    {
+      "book": "practice",
+      "problem": "04131",
+      "test_files": 40,
+      "required_max_case_ratio": 0.75,
+      "references": [
+        {
+          "language": "python",
+          "reference": "data/openjudge/tests/4000-8210/04131_made/samplecode.py",
+          "source_sha256": "b7ee99577a35e38c33a5678b992b534d5c1f58c33373d362cf8dd397e299eb1d",
+          "limits": {
+            "total_s": 160,
+            "case_cpu_s": 10,
+            "case_wall_s": 11,
+            "memory_mib": 768,
+            "file_bytes": 2097152
+          },
+          "verdict": {
+            "status": "Accepted",
+            "cases": 40,
+            "time_ms": 45462
+          },
+          "timing_audit": {
+            "status": "passed",
+            "required_max_ratio": 0.75,
+            "max_case": {
+              "case": 23,
+              "time_ms": 4076,
+              "case_limit_ms": 10000,
+              "ratio": 0.4076
+            },
+            "cases": [
+              {
+                "case": 1,
+                "time_ms": 26,
+                "case_limit_ms": 10000,
+                "ratio": 0.0026
+              },
+              {
+                "case": 2,
+                "time_ms": 25,
+                "case_limit_ms": 10000,
+                "ratio": 0.0025
+              },
+              {
+                "case": 3,
+                "time_ms": 24,
+                "case_limit_ms": 10000,
+                "ratio": 0.0024
+              },
+              {
+                "case": 4,
+                "time_ms": 23,
+                "case_limit_ms": 10000,
+                "ratio": 0.0023
+              },
+              {
+                "case": 5,
+                "time_ms": 24,
+                "case_limit_ms": 10000,
+                "ratio": 0.0024
+              },
+              {
+                "case": 6,
+                "time_ms": 31,
+                "case_limit_ms": 10000,
+                "ratio": 0.0031
+              },
+              {
+                "case": 7,
+                "time_ms": 25,
+                "case_limit_ms": 10000,
+                "ratio": 0.0025
+              },
+              {
+                "case": 8,
+                "time_ms": 26,
+                "case_limit_ms": 10000,
+                "ratio": 0.0026
+              },
+              {
+                "case": 9,
+                "time_ms": 25,
+                "case_limit_ms": 10000,
+                "ratio": 0.0025
+              },
+              {
+                "case": 10,
+                "time_ms": 29,
+                "case_limit_ms": 10000,
+                "ratio": 0.0029
+              },
+              {
+                "case": 11,
+                "time_ms": 24,
+                "case_limit_ms": 10000,
+                "ratio": 0.0024
+              },
+              {
+                "case": 12,
+                "time_ms": 23,
+                "case_limit_ms": 10000,
+                "ratio": 0.0023
+              },
+              {
+                "case": 13,
+                "time_ms": 26,
+                "case_limit_ms": 10000,
+                "ratio": 0.0026
+              },
+              {
+                "case": 14,
+                "time_ms": 769,
+                "case_limit_ms": 10000,
+                "ratio": 0.0769
+              },
+              {
+                "case": 15,
+                "time_ms": 113,
+                "case_limit_ms": 10000,
+                "ratio": 0.0113
+              },
+              {
+                "case": 16,
+                "time_ms": 298,
+                "case_limit_ms": 10000,
+                "ratio": 0.0298
+              },
+              {
+                "case": 17,
+                "time_ms": 117,
+                "case_limit_ms": 10000,
+                "ratio": 0.0117
+              },
+              {
+                "case": 18,
+                "time_ms": 119,
+                "case_limit_ms": 10000,
+                "ratio": 0.0119
+              },
+              {
+                "case": 19,
+                "time_ms": 918,
+                "case_limit_ms": 10000,
+                "ratio": 0.0918
+              },
+              {
+                "case": 20,
+                "time_ms": 662,
+                "case_limit_ms": 10000,
+                "ratio": 0.0662
+              },
+              {
+                "case": 21,
+                "time_ms": 48,
+                "case_limit_ms": 10000,
+                "ratio": 0.0048
+              },
+              {
+                "case": 22,
+                "time_ms": 3217,
+                "case_limit_ms": 10000,
+                "ratio": 0.3217
+              },
+              {
+                "case": 23,
+                "time_ms": 4076,
+                "case_limit_ms": 10000,
+                "ratio": 0.4076
+              },
+              {
+                "case": 24,
+                "time_ms": 25,
+                "case_limit_ms": 10000,
+                "ratio": 0.0025
+              },
+              {
+                "case": 25,
+                "time_ms": 3558,
+                "case_limit_ms": 10000,
+                "ratio": 0.3558
+              },
+              {
+                "case": 26,
+                "time_ms": 3497,
+                "case_limit_ms": 10000,
+                "ratio": 0.3497
+              },
+              {
+                "case": 27,
+                "time_ms": 3347,
+                "case_limit_ms": 10000,
+                "ratio": 0.3347
+              },
+              {
+                "case": 28,
+                "time_ms": 3884,
+                "case_limit_ms": 10000,
+                "ratio": 0.3884
+              },
+              {
+                "case": 29,
+                "time_ms": 3401,
+                "case_limit_ms": 10000,
+                "ratio": 0.3401
+              },
+              {
+                "case": 30,
+                "time_ms": 3451,
+                "case_limit_ms": 10000,
+                "ratio": 0.3451
+              },
+              {
+                "case": 31,
+                "time_ms": 3392,
+                "case_limit_ms": 10000,
+                "ratio": 0.3392
+              },
+              {
+                "case": 32,
+                "time_ms": 3406,
+                "case_limit_ms": 10000,
+                "ratio": 0.3406
+              },
+              {
+                "case": 33,
+                "time_ms": 3381,
+                "case_limit_ms": 10000,
+                "ratio": 0.3381
+              },
+              {
+                "case": 34,
+                "time_ms": 3264,
+                "case_limit_ms": 10000,
+                "ratio": 0.3264
+              },
+              {
+                "case": 35,
+                "time_ms": 27,
+                "case_limit_ms": 10000,
+                "ratio": 0.0027
+              },
+              {
+                "case": 36,
+                "time_ms": 33,
+                "case_limit_ms": 10000,
+                "ratio": 0.0033
+              },
+              {
+                "case": 37,
+                "time_ms": 26,
+                "case_limit_ms": 10000,
+                "ratio": 0.0026
+              },
+              {
+                "case": 38,
+                "time_ms": 25,
+                "case_limit_ms": 10000,
+                "ratio": 0.0025
+              },
+              {
+                "case": 39,
+                "time_ms": 32,
+                "case_limit_ms": 10000,
+                "ratio": 0.0032
+              },
+              {
+                "case": 40,
+                "time_ms": 25,
+                "case_limit_ms": 10000,
+                "ratio": 0.0025
+              }
+            ]
+          },
+          "ready": true
+        }
+      ],
+      "ready": true
+    },
+    {
+      "book": "practice",
+      "problem": "04133",
+      "test_files": 46,
+      "required_max_case_ratio": 0.75,
+      "references": [
+        {
+          "language": "python",
+          "reference": "data/openjudge/tests/4000-8210/04133_made/samplecode.py",
+          "source_sha256": "e31b0054d1ff8c28a46908f06e17a47b298bf74855a7ac9a3354c1284d8f697f",
+          "limits": {
+            "total_s": 184,
+            "case_cpu_s": 10,
+            "case_wall_s": 11,
+            "memory_mib": 768,
+            "file_bytes": 2097152
+          },
+          "verdict": {
+            "status": "Accepted",
+            "cases": 46,
+            "time_ms": 10643
+          },
+          "timing_audit": {
+            "status": "passed",
+            "required_max_ratio": 0.75,
+            "max_case": {
+              "case": 2,
+              "time_ms": 271,
+              "case_limit_ms": 10000,
+              "ratio": 0.0271
+            },
+            "cases": [
+              {
+                "case": 1,
+                "time_ms": 212,
+                "case_limit_ms": 10000,
+                "ratio": 0.0212
+              },
+              {
+                "case": 2,
+                "time_ms": 271,
+                "case_limit_ms": 10000,
+                "ratio": 0.0271
+              },
+              {
+                "case": 3,
+                "time_ms": 236,
+                "case_limit_ms": 10000,
+                "ratio": 0.0236
+              },
+              {
+                "case": 4,
+                "time_ms": 233,
+                "case_limit_ms": 10000,
+                "ratio": 0.0233
+              },
+              {
+                "case": 5,
+                "time_ms": 227,
+                "case_limit_ms": 10000,
+                "ratio": 0.0227
+              },
+              {
+                "case": 6,
+                "time_ms": 257,
+                "case_limit_ms": 10000,
+                "ratio": 0.0257
+              },
+              {
+                "case": 7,
+                "time_ms": 219,
+                "case_limit_ms": 10000,
+                "ratio": 0.0219
+              },
+              {
+                "case": 8,
+                "time_ms": 217,
+                "case_limit_ms": 10000,
+                "ratio": 0.0217
+              },
+              {
+                "case": 9,
+                "time_ms": 229,
+                "case_limit_ms": 10000,
+                "ratio": 0.0229
+              },
+              {
+                "case": 10,
+                "time_ms": 221,
+                "case_limit_ms": 10000,
+                "ratio": 0.0221
+              },
+              {
+                "case": 11,
+                "time_ms": 238,
+                "case_limit_ms": 10000,
+                "ratio": 0.0238
+              },
+              {
+                "case": 12,
+                "time_ms": 224,
+                "case_limit_ms": 10000,
+                "ratio": 0.0224
+              },
+              {
+                "case": 13,
+                "time_ms": 213,
+                "case_limit_ms": 10000,
+                "ratio": 0.0213
+              },
+              {
+                "case": 14,
+                "time_ms": 247,
+                "case_limit_ms": 10000,
+                "ratio": 0.0247
+              },
+              {
+                "case": 15,
+                "time_ms": 243,
+                "case_limit_ms": 10000,
+                "ratio": 0.0243
+              },
+              {
+                "case": 16,
+                "time_ms": 251,
+                "case_limit_ms": 10000,
+                "ratio": 0.0251
+              },
+              {
+                "case": 17,
+                "time_ms": 261,
+                "case_limit_ms": 10000,
+                "ratio": 0.0261
+              },
+              {
+                "case": 18,
+                "time_ms": 228,
+                "case_limit_ms": 10000,
+                "ratio": 0.0228
+              },
+              {
+                "case": 19,
+                "time_ms": 222,
+                "case_limit_ms": 10000,
+                "ratio": 0.0222
+              },
+              {
+                "case": 20,
+                "time_ms": 206,
+                "case_limit_ms": 10000,
+                "ratio": 0.0206
+              },
+              {
+                "case": 21,
+                "time_ms": 237,
+                "case_limit_ms": 10000,
+                "ratio": 0.0237
+              },
+              {
+                "case": 22,
+                "time_ms": 240,
+                "case_limit_ms": 10000,
+                "ratio": 0.024
+              },
+              {
+                "case": 23,
+                "time_ms": 223,
+                "case_limit_ms": 10000,
+                "ratio": 0.0223
+              },
+              {
+                "case": 24,
+                "time_ms": 236,
+                "case_limit_ms": 10000,
+                "ratio": 0.0236
+              },
+              {
+                "case": 25,
+                "time_ms": 227,
+                "case_limit_ms": 10000,
+                "ratio": 0.0227
+              },
+              {
+                "case": 26,
+                "time_ms": 241,
+                "case_limit_ms": 10000,
+                "ratio": 0.0241
+              },
+              {
+                "case": 27,
+                "time_ms": 234,
+                "case_limit_ms": 10000,
+                "ratio": 0.0234
+              },
+              {
+                "case": 28,
+                "time_ms": 267,
+                "case_limit_ms": 10000,
+                "ratio": 0.0267
+              },
+              {
+                "case": 29,
+                "time_ms": 221,
+                "case_limit_ms": 10000,
+                "ratio": 0.0221
+              },
+              {
+                "case": 30,
+                "time_ms": 232,
+                "case_limit_ms": 10000,
+                "ratio": 0.0232
+              },
+              {
+                "case": 31,
+                "time_ms": 210,
+                "case_limit_ms": 10000,
+                "ratio": 0.021
+              },
+              {
+                "case": 32,
+                "time_ms": 262,
+                "case_limit_ms": 10000,
+                "ratio": 0.0262
+              },
+              {
+                "case": 33,
+                "time_ms": 245,
+                "case_limit_ms": 10000,
+                "ratio": 0.0245
+              },
+              {
+                "case": 34,
+                "time_ms": 268,
+                "case_limit_ms": 10000,
+                "ratio": 0.0268
+              },
+              {
+                "case": 35,
+                "time_ms": 219,
+                "case_limit_ms": 10000,
+                "ratio": 0.0219
+              },
+              {
+                "case": 36,
+                "time_ms": 225,
+                "case_limit_ms": 10000,
+                "ratio": 0.0225
+              },
+              {
+                "case": 37,
+                "time_ms": 228,
+                "case_limit_ms": 10000,
+                "ratio": 0.0228
+              },
+              {
+                "case": 38,
+                "time_ms": 203,
+                "case_limit_ms": 10000,
+                "ratio": 0.0203
+              },
+              {
+                "case": 39,
+                "time_ms": 205,
+                "case_limit_ms": 10000,
+                "ratio": 0.0205
+              },
+              {
+                "case": 40,
+                "time_ms": 247,
+                "case_limit_ms": 10000,
+                "ratio": 0.0247
+              },
+              {
+                "case": 41,
+                "time_ms": 209,
+                "case_limit_ms": 10000,
+                "ratio": 0.0209
+              },
+              {
+                "case": 42,
+                "time_ms": 225,
+                "case_limit_ms": 10000,
+                "ratio": 0.0225
+              },
+              {
+                "case": 43,
+                "time_ms": 212,
+                "case_limit_ms": 10000,
+                "ratio": 0.0212
+              },
+              {
+                "case": 44,
+                "time_ms": 224,
+                "case_limit_ms": 10000,
+                "ratio": 0.0224
+              },
+              {
+                "case": 45,
+                "time_ms": 207,
+                "case_limit_ms": 10000,
+                "ratio": 0.0207
+              },
+              {
+                "case": 46,
+                "time_ms": 219,
+                "case_limit_ms": 10000,
+                "ratio": 0.0219
+              }
+            ]
+          },
+          "ready": true
+        }
+      ],
+      "ready": true
+    },
+    {
+      "book": "practice",
+      "problem": "04123",
+      "test_files": 20,
+      "required_max_case_ratio": 0.75,
+      "references": [
+        {
+          "language": "python",
+          "reference": "data/openjudge/tests/4000-8210/04123_made/samplecode.py",
+          "source_sha256": "f402614083174b6696e510262c4f607e716ab60243450ae7ec80f0fe22c81475",
+          "limits": {
+            "total_s": 80,
+            "case_cpu_s": 10,
+            "case_wall_s": 11,
+            "memory_mib": 768,
+            "file_bytes": 2097152
+          },
+          "verdict": {
+            "status": "Accepted",
+            "cases": 20,
+            "time_ms": 12244
+          },
+          "timing_audit": {
+            "status": "passed",
+            "required_max_ratio": 0.75,
+            "max_case": {
+              "case": 18,
+              "time_ms": 1517,
+              "case_limit_ms": 10000,
+              "ratio": 0.1517
+            },
+            "cases": [
+              {
+                "case": 1,
+                "time_ms": 66,
+                "case_limit_ms": 10000,
+                "ratio": 0.0066
+              },
+              {
+                "case": 2,
+                "time_ms": 18,
+                "case_limit_ms": 10000,
+                "ratio": 0.0018
+              },
+              {
+                "case": 3,
+                "time_ms": 25,
+                "case_limit_ms": 10000,
+                "ratio": 0.0025
+              },
+              {
+                "case": 4,
+                "time_ms": 728,
+                "case_limit_ms": 10000,
+                "ratio": 0.0728
+              },
+              {
+                "case": 5,
+                "time_ms": 17,
+                "case_limit_ms": 10000,
+                "ratio": 0.0017
+              },
+              {
+                "case": 6,
+                "time_ms": 464,
+                "case_limit_ms": 10000,
+                "ratio": 0.0464
+              },
+              {
+                "case": 7,
+                "time_ms": 898,
+                "case_limit_ms": 10000,
+                "ratio": 0.0898
+              },
+              {
+                "case": 8,
+                "time_ms": 435,
+                "case_limit_ms": 10000,
+                "ratio": 0.0435
+              },
+              {
+                "case": 9,
+                "time_ms": 663,
+                "case_limit_ms": 10000,
+                "ratio": 0.0663
+              },
+              {
+                "case": 10,
+                "time_ms": 484,
+                "case_limit_ms": 10000,
+                "ratio": 0.0484
+              },
+              {
+                "case": 11,
+                "time_ms": 439,
+                "case_limit_ms": 10000,
+                "ratio": 0.0439
+              },
+              {
+                "case": 12,
+                "time_ms": 683,
+                "case_limit_ms": 10000,
+                "ratio": 0.0683
+              },
+              {
+                "case": 13,
+                "time_ms": 18,
+                "case_limit_ms": 10000,
+                "ratio": 0.0018
+              },
+              {
+                "case": 14,
+                "time_ms": 921,
+                "case_limit_ms": 10000,
+                "ratio": 0.0921
+              },
+              {
+                "case": 15,
+                "time_ms": 1432,
+                "case_limit_ms": 10000,
+                "ratio": 0.1432
+              },
+              {
+                "case": 16,
+                "time_ms": 121,
+                "case_limit_ms": 10000,
+                "ratio": 0.0121
+              },
+              {
+                "case": 17,
+                "time_ms": 1145,
+                "case_limit_ms": 10000,
+                "ratio": 0.1145
+              },
+              {
+                "case": 18,
+                "time_ms": 1517,
+                "case_limit_ms": 10000,
+                "ratio": 0.1517
+              },
+              {
+                "case": 19,
+                "time_ms": 1152,
+                "case_limit_ms": 10000,
+                "ratio": 0.1152
+              },
+              {
+                "case": 20,
+                "time_ms": 1007,
+                "case_limit_ms": 10000,
+                "ratio": 0.1007
+              }
+            ]
+          },
+          "ready": true
+        }
+      ],
+      "ready": true
+    }
+  ],
+  "additional_input_shapes": [
+    {
+      "problem": "04131",
+      "files": 40,
+      "shape": {
+        "max_N": 3402,
+        "max_capacity": 12880,
+        "full_scale_files": 11
+      }
+    },
+    {
+      "problem": "04133",
+      "files": 46,
+      "shape": {
+        "max_radius": 50,
+        "max_points": 20
+      }
+    },
+    {
+      "problem": "04123",
+      "files": 20,
+      "shape": {
+        "max_cells": 27,
+        "max_n": 9,
+        "max_m": 9
+      }
+    }
+  ],
+  "single_file_probe": {
+    "problem": "01384",
+    "validated_input_files": 40,
+    "full_scale_cases": 12,
+    "max_coin_types": 500,
+    "max_weight_difference": 9999,
+    "slow_probe": {
+      "description": "枚举同种硬币使用数量的完全背包，保留正确语义但增加一层循环",
+      "source_sha256": "fcda4d11472f86623fd471eae0efd66d0b5dd24d313fb5e7cde1782c2f662bad",
+      "test_file": "tests/1000-1999/1384_made/data/21.in",
+      "limits": {
+        "total_s": 10.0,
+        "case_cpu_s": 10,
+        "case_wall_s": 11,
+        "memory_mib": 768,
+        "file_bytes": 2097152
+      },
+      "verdict": {
+        "status": "Time Limit Exceeded",
+        "case": 1,
+        "time_ms": 10016,
+        "message": "整次提交超过 10 秒总预算（python 倍率 ×10）。"
+      },
+      "sample_verdict": {
+        "status": "Accepted",
+        "cases": 1,
+        "time_ms": 20
+      }
+    }
+  },
+  "scope": "四题完成参考解逐文件计时；01384另核40个文件输入契约、满规模覆盖及慢算法单文件探针。未宣称完成全题库或其他三题的慢算法鉴别力审计。",
+  "mutation_checks": {
+    "budget_floor": "detected",
+    "python_multiplier": "detected",
+    "per_file_timing_collection": "detected",
+    "accepted_without_margin": "detected",
+    "output_not_in_report": "detected",
+    "language_normalization": "detected"
+  },
+  "pypy_reference_audit": {
+    "book": "practice",
+    "problem": "01384",
+    "test_files": 40,
+    "required_max_case_ratio": 0.75,
+    "references": [
+      {
+        "language": "pypy3",
+        "reference": "data/openjudge/tests/1000-1999/1384_made/samplecode.py",
+        "source_sha256": "39f5acea29adbf298f5a443900441a0a4866545fd1944f49e80ecb2fea3a6327",
+        "limits": {
+          "total_s": 160,
+          "case_cpu_s": 4,
+          "case_wall_s": 5,
+          "memory_mib": 768,
+          "file_bytes": 2097152
+        },
+        "verdict": {
+          "status": "Accepted",
+          "cases": 40,
+          "time_ms": 2715
+        },
+        "timing_audit": {
+          "status": "passed",
+          "required_max_ratio": 0.75,
+          "max_case": {
+            "case": 15,
+            "time_ms": 101,
+            "case_limit_ms": 4000,
+            "ratio": 0.0253
+          },
+          "cases": [
+            {
+              "case": 1,
+              "time_ms": 37,
+              "case_limit_ms": 4000,
+              "ratio": 0.0092
+            },
+            {
+              "case": 2,
+              "time_ms": 74,
+              "case_limit_ms": 4000,
+              "ratio": 0.0185
+            },
+            {
+              "case": 3,
+              "time_ms": 63,
+              "case_limit_ms": 4000,
+              "ratio": 0.0158
+            },
+            {
+              "case": 4,
+              "time_ms": 52,
+              "case_limit_ms": 4000,
+              "ratio": 0.013
+            },
+            {
+              "case": 5,
+              "time_ms": 50,
+              "case_limit_ms": 4000,
+              "ratio": 0.0125
+            },
+            {
+              "case": 6,
+              "time_ms": 49,
+              "case_limit_ms": 4000,
+              "ratio": 0.0123
+            },
+            {
+              "case": 7,
+              "time_ms": 50,
+              "case_limit_ms": 4000,
+              "ratio": 0.0125
+            },
+            {
+              "case": 8,
+              "time_ms": 50,
+              "case_limit_ms": 4000,
+              "ratio": 0.0125
+            },
+            {
+              "case": 9,
+              "time_ms": 59,
+              "case_limit_ms": 4000,
+              "ratio": 0.0147
+            },
+            {
+              "case": 10,
+              "time_ms": 45,
+              "case_limit_ms": 4000,
+              "ratio": 0.0112
+            },
+            {
+              "case": 11,
+              "time_ms": 56,
+              "case_limit_ms": 4000,
+              "ratio": 0.014
+            },
+            {
+              "case": 12,
+              "time_ms": 53,
+              "case_limit_ms": 4000,
+              "ratio": 0.0132
+            },
+            {
+              "case": 13,
+              "time_ms": 49,
+              "case_limit_ms": 4000,
+              "ratio": 0.0123
+            },
+            {
+              "case": 14,
+              "time_ms": 81,
+              "case_limit_ms": 4000,
+              "ratio": 0.0203
+            },
+            {
+              "case": 15,
+              "time_ms": 101,
+              "case_limit_ms": 4000,
+              "ratio": 0.0253
+            },
+            {
+              "case": 16,
+              "time_ms": 70,
+              "case_limit_ms": 4000,
+              "ratio": 0.0175
+            },
+            {
+              "case": 17,
+              "time_ms": 90,
+              "case_limit_ms": 4000,
+              "ratio": 0.0225
+            },
+            {
+              "case": 18,
+              "time_ms": 82,
+              "case_limit_ms": 4000,
+              "ratio": 0.0205
+            },
+            {
+              "case": 19,
+              "time_ms": 83,
+              "case_limit_ms": 4000,
+              "ratio": 0.0208
+            },
+            {
+              "case": 20,
+              "time_ms": 77,
+              "case_limit_ms": 4000,
+              "ratio": 0.0192
+            },
+            {
+              "case": 21,
+              "time_ms": 90,
+              "case_limit_ms": 4000,
+              "ratio": 0.0225
+            },
+            {
+              "case": 22,
+              "time_ms": 73,
+              "case_limit_ms": 4000,
+              "ratio": 0.0182
+            },
+            {
+              "case": 23,
+              "time_ms": 70,
+              "case_limit_ms": 4000,
+              "ratio": 0.0175
+            },
+            {
+              "case": 24,
+              "time_ms": 67,
+              "case_limit_ms": 4000,
+              "ratio": 0.0168
+            },
+            {
+              "case": 25,
+              "time_ms": 90,
+              "case_limit_ms": 4000,
+              "ratio": 0.0225
+            },
+            {
+              "case": 26,
+              "time_ms": 79,
+              "case_limit_ms": 4000,
+              "ratio": 0.0198
+            },
+            {
+              "case": 27,
+              "time_ms": 87,
+              "case_limit_ms": 4000,
+              "ratio": 0.0217
+            },
+            {
+              "case": 28,
+              "time_ms": 80,
+              "case_limit_ms": 4000,
+              "ratio": 0.02
+            },
+            {
+              "case": 29,
+              "time_ms": 75,
+              "case_limit_ms": 4000,
+              "ratio": 0.0187
+            },
+            {
+              "case": 30,
+              "time_ms": 74,
+              "case_limit_ms": 4000,
+              "ratio": 0.0185
+            },
+            {
+              "case": 31,
+              "time_ms": 59,
+              "case_limit_ms": 4000,
+              "ratio": 0.0147
+            },
+            {
+              "case": 32,
+              "time_ms": 87,
+              "case_limit_ms": 4000,
+              "ratio": 0.0217
+            },
+            {
+              "case": 33,
+              "time_ms": 85,
+              "case_limit_ms": 4000,
+              "ratio": 0.0213
+            },
+            {
+              "case": 34,
+              "time_ms": 86,
+              "case_limit_ms": 4000,
+              "ratio": 0.0215
+            },
+            {
+              "case": 35,
+              "time_ms": 47,
+              "case_limit_ms": 4000,
+              "ratio": 0.0118
+            },
+            {
+              "case": 36,
+              "time_ms": 72,
+              "case_limit_ms": 4000,
+              "ratio": 0.018
+            },
+            {
+              "case": 37,
+              "time_ms": 58,
+              "case_limit_ms": 4000,
+              "ratio": 0.0145
+            },
+            {
+              "case": 38,
+              "time_ms": 49,
+              "case_limit_ms": 4000,
+              "ratio": 0.0123
+            },
+            {
+              "case": 39,
+              "time_ms": 51,
+              "case_limit_ms": 4000,
+              "ratio": 0.0127
+            },
+            {
+              "case": 40,
+              "time_ms": 48,
+              "case_limit_ms": 4000,
+              "ratio": 0.012
+            }
+          ]
+        },
+        "ready": true
+      }
+    ],
+    "ready": true
+  },
+  "validation": {
+    "targeted_unittests": 23,
+    "new_mutations_detected": 6,
+    "gate_command": "python3 tools/handoff.py --verify",
+    "gate_exit_code": 0,
+    "gate_environment": "沙箱外执行，含本地HTTP接口及.NET依赖恢复",
+    "handbook_rebuilt": true
+  }
+}

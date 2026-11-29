@@ -435,7 +435,7 @@ class SandboxContractTests(unittest.TestCase):
         self.assertEqual(seen[resource.RLIMIT_AS], (768 * 1024 * 1024, 768 * 1024 * 1024))
 
     def test_per_problem_limit_is_never_stricter_than_the_old_flat_four_seconds(self):
-        """单文件 CPU 下限仍为 4 秒，已知总限时的整次保底只给一次。
+        """本站数据比上游多，单文件 CPU 和整次预算都保留原有保底。
 
         改动前一律 4s。若照搬题面（很多题只给 1000ms），今天能过的提交明天会突然挂 ——
         我们的机器和语言组合本来就比平台慢，题面那个数字不是给我们这套环境定的。
@@ -445,18 +445,21 @@ class SandboxContractTests(unittest.TestCase):
                                    {"1": {"total_ms": stated_ms, "case_ms": None}}):
                 self.assertGreaterEqual(judge_module.case_seconds(1, "cpp", 1), 4,
                                         f"{stated_ms}ms 被判严了")
-                # 总量保底只给一次，拆成 21 个文件不能扩大已知总限时。
-                self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 21), 4)
+                self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 21), 84)
 
-    def test_total_budget_does_not_grow_when_total_limit_is_known(self):
+    def test_total_budget_preserves_file_floor_and_language_multipliers(self):
         with mock.patch.object(judge_module, "LIMITS_CACHE",
                                {"1384": {"total_ms": 1000, "case_ms": None}}):
             for count in (1, 40, 150):
-                self.assertEqual(judge_module.total_budget_seconds(1384, "python", count), 10)
-                self.assertEqual(judge_module.total_budget_seconds(1384, "cpp", count), 4)
+                floor = min(300, count * 4)
+                self.assertEqual(judge_module.total_budget_seconds(1384, "python", count), max(10, floor))
+                self.assertEqual(judge_module.total_budget_seconds(1384, "cpp", count), floor)
+                self.assertEqual(judge_module.case_seconds(1384, "python", count), 10)
+                self.assertEqual(judge_module.case_seconds(1384, "pypy3", count), 4)
+                self.assertEqual(judge_module.case_seconds(1384, "cpp", count), 4)
         with mock.patch.object(judge_module, "LIMITS_CACHE",
                                {"1": {"total_ms": None, "case_ms": 2000}}):
-            self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 5), 10)
+            self.assertEqual(judge_module.total_budget_seconds(1, "cpp", 5), 20)
         with mock.patch.object(judge_module, "LIMITS_CACHE", {"__missing__": True}):
             self.assertEqual(judge_module.total_budget_seconds(1, "python", 5), 20)
 

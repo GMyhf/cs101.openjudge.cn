@@ -2330,7 +2330,7 @@ process.exit(restored && loginOk && draftOk && values.size === 0 ? 0 : 1);
         text = body.decode("utf-8", errors="replace")
         self.assertIn("Python ×10", text)
         self.assertIn("本站地址空间：768 MiB；C#/F#/VB.NET：1536 MiB", text)
-        self.assertIn("不随测试文件数增加", text)
+        self.assertIn("文件数 × 4 秒", text)
         self.assertNotIn("内存限制仅对", text)
         self.assertIn("CS101 判题系统开发教学手册", text)
         self.assertIn("https://gmyhf.github.io/cs101.openjudge.cn/dev-handbook.html", text)
