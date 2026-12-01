@@ -1,7 +1,7 @@
 {
   "note": "题面对输入的原话（逐字）与数据实际极值并排记账。由 scripts/build_input_domains.py 生成，tools/full_sweep.py 第 15 条盯着。引文没有数值范围（quote_has_bound=false）不是缺陷，是「这段题面本来就没写上界」，记下来是为了让它可见。",
   "updated": "2026-09-20",
-  "count": 1302,
+  "count": 1303,
   "without_bound": 438,
   "entries": {
     "tests/1000-1999/01001_made": {
@@ -15129,6 +15129,20 @@
       },
       "case_count": 40,
       "data_digest": "1775235e1563510b33a080f013a94718f9681aaf0accab90f7481cdcc3bd243c"
+    },
+    "tests/4000-8210/05472_made": {
+      "book": "practice",
+      "id": "05472",
+      "source": "mirror_page",
+      "statement_quote": "输入 输入包含多组测试数据，每组测试数据有两行 第一行为整数N(1 <= N <= 20000)，当输入0时结束 第二行为N个整数，表示长为N的整数序列",
+      "quote_has_bound": true,
+      "quote_max_number": 20000,
+      "generated_extremes": {
+        "max_int": 999951359,
+        "min_int": -999995849
+      },
+      "case_count": 21,
+      "data_digest": "18175b5b1cbbb49d92e14efa5201d936eb285b10a664b3f4470e2e32673f68f7"
     },
     "tests/4000-8210/05804_made": {
       "book": "practice",

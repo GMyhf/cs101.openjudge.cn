@@ -688,7 +688,22 @@ def check_31381(text):
     return None
 
 
+def check_05472(text):
+    """题面：多组，每组两行，1<=N<=20000；N 个整数，单行 0 结束。"""
+    rows = text.splitlines()
+    if not rows or rows[-1] != "0" or len(rows) % 2 != 1:
+        return "缺少末尾 0 或每组不是两行"
+    for i in range(0, len(rows) - 1, 2):
+        head = numbers(rows[i])
+        if len(head) != 1 or not 1 <= head[0] <= 20000:
+            return "N 越出 1..20000"
+        if len(numbers(rows[i + 1])) != head[0]:
+            return "序列长度与 N 不一致"
+    return None
+
+
 VALIDATORS = {
+    ("practice", "05472"): check_05472,
     ("practice", "31381"): check_31381,
     ("practice", "01958"): check_01958,
     ("codeforces", "25A"): check_25a,
