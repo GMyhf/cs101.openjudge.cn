@@ -22,7 +22,8 @@ __THEME_HEAD__
   .count { color:var(--muted); margin:14px 0 6px; }
   table { width:100%; border-collapse:collapse; }
   th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
-  th { font-weight:600; color:var(--muted); font-size:13px; position:sticky; top:57px; background:var(--panel); }
+  /* 横向滚动容器内的 sticky 偏移会把表头压到题目行上，表头随表格正常滚动。 */
+  th { font-weight:600; color:var(--muted); font-size:13px; background:var(--panel); }
   tr:hover td { background:var(--bg); }
   td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
   a.pid { color:var(--accent); text-decoration:none; font-weight:600; }
