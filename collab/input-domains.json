@@ -1,8 +1,8 @@
 {
   "note": "题面对输入的原话（逐字）与数据实际极值并排记账。由 scripts/build_input_domains.py 生成，tools/full_sweep.py 第 15 条盯着。引文没有数值范围（quote_has_bound=false）不是缺陷，是「这段题面本来就没写上界」，记下来是为了让它可见。",
   "updated": "2026-09-20",
-  "count": 1303,
-  "without_bound": 438,
+  "count": 1311,
+  "without_bound": 442,
   "entries": {
     "tests/1000-1999/01001_made": {
       "book": "practice",
@@ -12844,6 +12844,61 @@
       "case_count": 21,
       "data_digest": "5d013aedc2e088a38547b3b94f5d1dc9d635f9a8537b1e235817f024782974c1"
     },
+    "tests/30000-/31844_made": {
+      "book": "practice",
+      "id": "31844",
+      "source": "mirror_page",
+      "statement_quote": "输入 输入1行，为字符串S，仅包含上述4种括号且S不为空串。 S的⻓度不超过10 6 。",
+      "quote_has_bound": true,
+      "quote_max_number": 10,
+      "generated_extremes": {
+        "integer_tokens": 0
+      },
+      "case_count": 21,
+      "data_digest": "2435e67d831c69e0efaed46330484229dfb1d81737e4cea5f91d67ccef2f931b"
+    },
+    "tests/30000-/31845_made": {
+      "book": "practice",
+      "id": "31845",
+      "source": "mirror_page",
+      "statement_quote": "输入 本题有多组数据。 第⼀⾏一个整数T，表示数据组数。 对于每组数据: 第一⾏一个整数n； 第二⾏n个数，表示给定的数。",
+      "quote_has_bound": false,
+      "quote_max_number": null,
+      "generated_extremes": {
+        "max_int": 1000000000,
+        "min_int": 0
+      },
+      "case_count": 21,
+      "data_digest": "385d4287df0d4d9590a3863885f5bd221df09a6d11546dcea7c9f7c782411147"
+    },
+    "tests/30000-/31846_made": {
+      "book": "practice",
+      "id": "31846",
+      "source": "mirror_page",
+      "statement_quote": "输入 输入由一系列测试用例组成。 每个测试用例都包含一个整数，后跟一个或多个空格，然后是一个格式为如上所述的 S 表达式的二叉树。 所有的二叉树 S-表达式都是合法的，但表达式可能分布在多行中并且可能包含多余的空格。 一个输入文中会有一个或多个测试用例，输入在文件尾终止。",
+      "quote_has_bound": false,
+      "quote_max_number": null,
+      "generated_extremes": {
+        "max_int": 93744,
+        "min_int": -143265
+      },
+      "case_count": 21,
+      "data_digest": "d891df969dcfaaf884f4994723d7a791440102d958766887319e0569f16cc12a"
+    },
+    "tests/30000-/31847_made": {
+      "book": "practice",
+      "id": "31847",
+      "source": "mirror_page",
+      "statement_quote": "输入 第一行，两个数 n, m。 第一行，两个数 A, B。 接下来m行，每行4个数x,y,v,w，表示x,y之间存在一条有着防御力为v，攻击力为w的守卫的边。",
+      "quote_has_bound": true,
+      "quote_max_number": 4,
+      "generated_extremes": {
+        "max_int": 1000000000,
+        "min_int": 1
+      },
+      "case_count": 21,
+      "data_digest": "a27c8435383ac1fc252899c08df615f0b581f091be208d2e7b0b1df9bea2dd55"
+    },
     "tests/4000-8210/03704_made": {
       "book": "2024sp_routine",
       "id": "03704",
@@ -18140,6 +18195,61 @@
       },
       "case_count": 21,
       "data_digest": "5d013aedc2e088a38547b3b94f5d1dc9d635f9a8537b1e235817f024782974c1"
+    },
+    "tests/private/1000012_made": {
+      "book": "private",
+      "id": "1000012",
+      "source": "mirror_page",
+      "statement_quote": "输入 本题有多组数据。 第⼀⾏一个整数T，表示数据组数。 对于每组数据: 第一⾏一个整数n； 第二⾏n个数，表示给定的数。",
+      "quote_has_bound": false,
+      "quote_max_number": null,
+      "generated_extremes": {
+        "max_int": 1000000000,
+        "min_int": 0
+      },
+      "case_count": 21,
+      "data_digest": "385d4287df0d4d9590a3863885f5bd221df09a6d11546dcea7c9f7c782411147"
+    },
+    "tests/private/1000013_made": {
+      "book": "private",
+      "id": "1000013",
+      "source": "mirror_page",
+      "statement_quote": "输入 输入1行，为字符串S，仅包含上述4种括号且S不为空串。 S的⻓度不超过10 6 。",
+      "quote_has_bound": true,
+      "quote_max_number": 10,
+      "generated_extremes": {
+        "integer_tokens": 0
+      },
+      "case_count": 21,
+      "data_digest": "2435e67d831c69e0efaed46330484229dfb1d81737e4cea5f91d67ccef2f931b"
+    },
+    "tests/private/1000014_made": {
+      "book": "private",
+      "id": "1000014",
+      "source": "mirror_page",
+      "statement_quote": "输入 输入由一系列测试用例组成。 每个测试用例都包含一个整数，后跟一个或多个空格，然后是一个格式为如上所述的 S 表达式的二叉树。 所有的二叉树 S-表达式都是合法的，但表达式可能分布在多行中并且可能包含多余的空格。 一个输入文中会有一个或多个测试用例，输入在文件尾终止。",
+      "quote_has_bound": false,
+      "quote_max_number": null,
+      "generated_extremes": {
+        "max_int": 93744,
+        "min_int": -143265
+      },
+      "case_count": 21,
+      "data_digest": "d891df969dcfaaf884f4994723d7a791440102d958766887319e0569f16cc12a"
+    },
+    "tests/private/1000015_made": {
+      "book": "private",
+      "id": "1000015",
+      "source": "mirror_page",
+      "statement_quote": "输入 第一行，两个数 n, m。 第一行，两个数 A, B。 接下来m行，每行4个数x,y,v,w，表示x,y之间存在一条有着防御力为v，攻击力为w的守卫的边。",
+      "quote_has_bound": true,
+      "quote_max_number": 4,
+      "generated_extremes": {
+        "max_int": 1000000000,
+        "min_int": 1
+      },
+      "case_count": 21,
+      "data_digest": "a27c8435383ac1fc252899c08df615f0b581f091be208d2e7b0b1df9bea2dd55"
     }
   }
 }

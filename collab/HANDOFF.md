@@ -1,5 +1,13 @@
 # HANDOFF · 交接日志
 
+### 2026-12-02 · Claude · T-066 收录数算 A 2020/2021 期末四道私有题
+
+- **做了什么**：按“新增一道私有题”流程收录 1000012 数字去重（2020final/1）、1000013 括号替换（2021final/1）、1000014 树上求和（2021final/3）、1000015 魔塔（2021final/5）。题面 `pages/private__10000{12..15}.html` 由原站题面整理（括号替换补回原站吞掉的 `<s1>s2`、统一样例编号），树上求和的配图已镜像。catalog、test_index、limits、input-domains、图片 manifest 已重建，只多这四题；`valid-contracts.json` 登记四个目录。
+- **数据**：各 21 组，`producecase.py` 带照题面写的 `valid()`（题面没给的数值范围在 docstring 里写明是本站约定）与算法不同的 `oracle()`。形状按错法设计：跨组去重、排序去重、多余右括号/奇数长度、单孩子结点/空树/非叶前缀和、重边取舍、动态 MST 最坏情况（v 增 w 减、链 + 跨链长边）、2×10^18 的答案。Python 3.9 与 3.12 重建逐字节一致。
+- **验证**：参考解本站 Accepted 21/21（875/793/1112/1128ms）；八份典型错解全部 Wrong Answer（见 `collab/dsa-finals-private-review.json`）。`tests/test_dsa_private_finals.py` 扩到 1000015，新增区间 DP 穷举、随机小树、随机小图三条独立核对；九项变异自检均变红并已恢复（两项首轮没变红，分别补了只违反 40 万无空白串的反例、把数据变异改成交换数字）。
+- **另见**：这四题的同一批算法已在 OpenJudge 练习赛 2026practicer（20A/21A/21C/21E）以 Python3 AC；数字去重与树上求和在平台上首次分别因内存 MLE/TLE，过程记在 2026fall-cs201 仓库的历年机考题讲义里。私有题“平台侧真提交复验”不适用。
+- **发布到平台**（用户随后要求）：cs101.openjudge.cn practice/31845 数字去重、31844 括号替换、31846 树上求和、31847 魔塔。以私有建题、上传 42 个文件并逐个回读 sha256、改公开、加入 practice（6831，1033→1037 题），参考解 Python3 真交均 Accepted；接口与坑记在 `collab/dsa-finals-public-platform.json` 的 notes。随后按用户要求同步本站 practice 镜像：题面经 `crawl_openjudge.py` 抓取，题库列表 `practice__11.html` 按本地格式只插入 32 行，`tests/30000-/3184{4..7}_made/` 与私有原题逐字节一致（重建亦一致）；新增回归 `test_public_practice_mirrors_are_identical_to_private_originals`（变异：改坏镜像数据即变红）。
+
 ### 2026-12-02 · Codex · T-065 收录 05472 求逆序对数
 
 - 题面与列表仅新增 05472，列表按字节插入 8 行；参考解由本仓库独立编写，未引用外部提交。
