@@ -10,7 +10,7 @@ from server import Handler
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'data/openjudge/tests/private'
-IDS = range(1000004, 1000016)
+IDS = range(1000004, 1000018)
 
 
 def load(number, name):
@@ -44,6 +44,12 @@ class DsaPrivateFinalTests(unittest.TestCase):
                       '5 ' + '(12345' * 50000 + '()' + '())' * 50000 + '\n'],
             1000015: ['1 1\n1 1\n1 1 1 1\n', '3 1\n1 1\n1 2 1 1\n', '2 1\n1 1\n1 3 1 1\n',
                       '2 1\n0 1\n1 2 1 1\n', '2 1\n1 1\n1 2 1000000001 1\n', '2 2\n1 1\n1 2 1 1\n'],
+            # k > n、k = 0、个数不符、超出 32 位、-0、多余空格、缺第二行
+            1000016: ['2 3\n1 2\n', '2 0\n1 2\n', '3 1\n1 2\n', '1 1\n2147483648\n',
+                      '1 1\n-0\n', '2 1\n1  2\n', '1 1\n', '1000001 1\n' + '0 ' * 1000000 + '0\n'],
+            # 缺 #、非法字符、提前回到根之上、没回到根、只有根、超过 1 万结点、超过 100 棵
+            1000017: ['du\n', 'dx\n#\n', 'udud\n#\n', 'ddu\n#\n', '\n#\n',
+                      'd' * 10000 + 'u' * 10000 + '\n#\n', 'du\n' * 101 + '#\n', '#\n'],
         }
         for number, examples in invalid.items():
             for text in examples:
@@ -117,6 +123,12 @@ class DsaPrivateFinalTests(unittest.TestCase):
         self.assertEqual(GENERATORS[1000015].reference.solve('2 2\n1 100\n2 1 1 50\n1 2 50 1\n'), '150\n')
         # 花费是 A*max v + B*max w（选边 1、3：5+3），不是各边 A*v+B*w 之和（那样是 12）。
         self.assertEqual(GENERATORS[1000015].reference.solve('3 3\n1 1\n1 2 5 1\n2 3 1 5\n1 3 3 3\n'), '8\n')
+        # 窗口最值在左端、下一步滑出：出队写成 < i-k 会多留一步；k = n 只有一个窗口。
+        self.assertEqual(GENERATORS[1000016].reference.solve('4 2\n1 9 9 0\n'), '1 9 0\n9 9 9\n')
+        self.assertEqual(GENERATORS[1000016].reference.solve('3 3\n2 -5 7\n'), '-5\n7\n')
+        # 第 c 个孩子在二叉树里深 c 层：菊花 h2 = 孩子数；中途回到根，根的孩子计数不能重置。
+        self.assertEqual(GENERATORS[1000017].reference.solve('dududu\n#\n'), 'Tree 1: 1 => 3\n')
+        self.assertEqual(GENERATORS[1000017].reference.solve('dduudduu\n#\n'), 'Tree 1: 2 => 3\n')
 
     def test_huffman_matches_exhaustive_optimal_merging(self):
         """枚举所有二元合并顺序，与哈夫曼贪心算法独立。"""
@@ -217,6 +229,15 @@ class DsaPrivateFinalTests(unittest.TestCase):
         # 数字去重：n 取满 10^6；两两不同的 3*10^5 排列应原样输出。
         self.assertEqual(len((BASE / '1000012_made/data/15.in').read_text().split()), 2 + 10**6)
         self.assertEqual(data(1000012, 18).split(), (BASE / '1000012_made/data/18.in').read_text().split()[2:])
+        # 滑动窗口：n 取满 10^6 的三组，窗口数是 n-k+1；k = n 只有一个窗口。
+        for i, (n, k) in {18: (10**6, 900001), 19: (10**6, 999000), 20: (10**6, 10**6)}.items():
+            self.assertEqual((BASE / f'1000016_made/data/{i}.in').read_text().split('\n')[0], f'{n} {k}')
+            self.assertEqual([len(line.split()) for line in data(1000016, i).split('\n')[:2]], [n - k + 1] * 2)
+        # 树的转换：菊花 h2 = 9999，链 h1 = h2 = 9999；100 棵树的编号连续到 100。
+        self.assertEqual(data(1000017, 3), 'Tree 1: 1 => 9999\n')
+        self.assertEqual(data(1000017, 4), 'Tree 1: 9999 => 9999\n')
+        self.assertTrue(data(1000017, 19).split('\n')[-2].startswith('Tree 100: '))
+        self.assertEqual(data(1000017, 19).count('\n'), 100)
 
     def test_reference_programs_accepted(self):
         for number in IDS:
