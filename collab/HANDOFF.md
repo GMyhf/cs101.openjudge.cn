@@ -5,7 +5,8 @@
 - **做了什么**：用户整理 2026 秋 8 个章节练习（dsa.openjudge.cn/2026dsachapter2…101112，共 25 题）的题单与讲义，其中 23 题在 cs101 practice 有同题且本站有数据；缺的两题按“新增一道私有题”流程收录：1000016 滑动窗口（2026chapter3/A，全局 3866；原页面无输入输出格式与样例，按 POJ 2823 补全并写进提示）、1000017 树的转换（2026dsachapter6/A，全局 6308，多组输入、以 # 结束、输出带 `Tree t:`；单组版是 practice/04081）。catalog、test_index、limits、input-domains 已重建；`valid-contracts.json` 登记两个目录；`test_server` 私有题计数 16→18。
 - **数据**：各 21 组。滑动窗口：k=1、k=n、全相等、单调增减（队列每步清空）、最值恰好滑出窗口、32 位上下界、n=10^6 三组（k=900001/999000/10^6，使输出 < 2MiB）。树的转换：两结点、菊花（h2=9999）、链（9999）、最深子树挂在末个孩子下、中途回到根、100 棵满 10000 结点。元素范围、树的数目题面未给，本站约定写在 `valid()` docstring 与题面提示里。
 - **验证**：参考解与讲义版代码本站 Accepted；错解：出队 `< i-k` WA、队列存值且相等也出队 RE、O(nk) 暴力 TLE、h2 只加 1 / 编号从 0 起 / 只给根累计孩子数均 WA。`tests/test_dsa_private_finals.py` 扩到 1000017（契约反例、典型错解、大组形状与答案）；七项变异自检均变红并已恢复。
-- **未做**：没有发布到 cs101.openjudge.cn practice（需要平台口令，本次未提供）；平台侧真提交复验不适用。
+- **发布到平台**（用户随后要求，在 jensen 上用其登录 shell 的 OJ_USER/OJ_PASS 跑）：practice/31848 滑动窗口、31849 树的转换。私有建题、上传 42 个文件逐个回读 sha256、改公开、加入 practice（6831），Python3 真交均 Accepted（31848 交的是省内存的 array 版，参考解的 list 版本地 10^6 规模约 215MB，平台 64MB 下可能 MLE）。平台单点限时是本站定的 3000ms / 1000ms，原题只给总时间。
+- **本站 practice 镜像**：`crawl_openjudge.py --problem practice/3184{8,9}` 抓题面；`practice__11.html` 按原 CRLF 只插入 16 行；`tests/30000-/3184{8,9}_made/` 从私有原题复制，逐字节一致；`test_public_practice_mirrors_are_identical_to_private_originals` 扩到六题。
 
 ### 2026-12-02 · Claude · T-066 收录数算 A 2020/2021 期末四道私有题
 

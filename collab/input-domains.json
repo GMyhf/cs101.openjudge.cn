@@ -1,7 +1,7 @@
 {
   "note": "题面对输入的原话（逐字）与数据实际极值并排记账。由 scripts/build_input_domains.py 生成，tools/full_sweep.py 第 15 条盯着。引文没有数值范围（quote_has_bound=false）不是缺陷，是「这段题面本来就没写上界」，记下来是为了让它可见。",
   "updated": "2026-09-20",
-  "count": 1313,
+  "count": 1315,
   "without_bound": 442,
   "entries": {
     "tests/1000-1999/01001_made": {
@@ -12898,6 +12898,33 @@
       },
       "case_count": 21,
       "data_digest": "a27c8435383ac1fc252899c08df615f0b581f091be208d2e7b0b1df9bea2dd55"
+    },
+    "tests/30000-/31848_made": {
+      "book": "practice",
+      "id": "31848",
+      "source": "mirror_page",
+      "statement_quote": "输入 第一行是两个整数n和k（1 <= k <= n <= 10^6），分别表示数组的长度和滑动窗口的大小。 第二行是n个整数，表示数组。",
+      "quote_has_bound": true,
+      "quote_max_number": 10,
+      "generated_extremes": {
+        "max_int": 2147483647,
+        "min_int": -2147483648
+      },
+      "case_count": 21,
+      "data_digest": "2fe71c39204712a2a4ec425517dddac8ad25baebe1065cb6f862a0d064472aa2"
+    },
+    "tests/30000-/31849_made": {
+      "book": "practice",
+      "id": "31849",
+      "source": "mirror_page",
+      "statement_quote": "输入 输入包括多行，最后一行以一个#表示结束。 每行是一个由“u”和“d”组成的字符串，表示一棵树的深度优先搜索信息。比如，dudduduudu可以用来表示上文中的左树，因为搜索过程为：0 Down to 1 Up to 0 Down to 2 Down to 4 Up to 2 Down to 5 Up to 2 Up to 0 Down to 3 Up to 0。 你可以认为每棵树的结点数至少为2，并且不超过10000。",
+      "quote_has_bound": true,
+      "quote_max_number": 10000,
+      "generated_extremes": {
+        "integer_tokens": 0
+      },
+      "case_count": 21,
+      "data_digest": "d2d5731371a9159831ee378af74aa828fb8d64c71c0f5a8fa3b4706a4c16ada8"
     },
     "tests/4000-8210/03704_made": {
       "book": "2024sp_routine",

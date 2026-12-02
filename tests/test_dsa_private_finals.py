@@ -254,11 +254,12 @@ class DsaPrivateFinalTests(unittest.TestCase):
 
 
     def test_public_practice_mirrors_are_identical_to_private_originals(self):
-        """2026-12-02 发布到平台 practice 的四题：本站 practice 镜像与私有原题逐字节一致。"""
+        """2026-12-02 发布到平台 practice 的六题：本站 practice 镜像与私有原题逐字节一致。"""
         import json
         catalog = json.loads((ROOT / 'data/openjudge/catalog.json').read_text(encoding='utf-8'))['problems']
         rows = {(p['book'], p['id']): p for p in catalog}
-        for public, private in {'31844': 1000013, '31845': 1000012, '31846': 1000014, '31847': 1000015}.items():
+        for public, private in {'31844': 1000013, '31845': 1000012, '31846': 1000014, '31847': 1000015,
+                               '31848': 1000016, '31849': 1000017}.items():
             with self.subTest(public=public):
                 mirror = ROOT / f'data/openjudge/tests/30000-/{public}_made'
                 origin = BASE / f'{private}_made'
