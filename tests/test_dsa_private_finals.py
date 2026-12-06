@@ -253,6 +253,23 @@ class DsaPrivateFinalTests(unittest.TestCase):
         self.assertEqual(judge('practice', '1000007', 'python', source)['status'], 'Accepted')
 
 
+    def test_wrong_answer_is_reported_as_wrong_answer(self):
+        """checker 判错要退出 42：2026-12-06 前用的是 1，答错一律显示成 Judge Error。"""
+        source = "print(-1)\n"  # 第 1 组（样例）答案是 aba
+        for book in ('private', 'practice'):
+            with self.subTest(book=book):
+                self.assertEqual(judge(book, '1000007', 'python', source)['status'], 'Wrong Answer')
+
+    def test_every_checker_uses_the_wrong_answer_exit_code(self):
+        """所有逐题 checker 都用判题器约定的 42 表示答案错误，退出码 1 会被当成判题器出错。"""
+        from judge import WRONG_ANSWER_EXIT
+        tests = ROOT / 'data/openjudge/tests'
+        for path in sorted(tests.rglob('checker.py')):
+            with self.subTest(checker=str(path.relative_to(tests))):
+                text = path.read_text(encoding='utf-8')
+                self.assertTrue(str(WRONG_ANSWER_EXIT) in text or 'WRONG_ANSWER' in text, '没找到退出码 42')
+                self.assertNotIn('else 1)', text)
+
     def test_public_practice_mirrors_are_identical_to_private_originals(self):
         """2026-12-02 发布到平台 practice 的六题：本站 practice 镜像与私有原题逐字节一致。"""
         import json

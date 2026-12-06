@@ -42,4 +42,5 @@ if __name__ == '__main__':
         ok = check(*(Path(p).read_text(encoding='utf-8') for p in sys.argv[1:4]))
     except (ValueError, UnicodeError, IndexError):
         ok = False
-    sys.exit(0 if ok else 1)
+    # 判题器约定：0 通过、42 答案错误；其他退出码按「判题器出错」处理（judge.WRONG_ANSWER_EXIT）
+    sys.exit(0 if ok else 42)
