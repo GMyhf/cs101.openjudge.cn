@@ -11,7 +11,7 @@ round9 的 15291 —— 它们的 `self_audit.failed` 一直非空，只是当�
 
   1. 任何轮次报告里 `self_audit.failed` 非空          （4140 / 15291）
   2. 退化约束：判据措辞像「非空」且反例是空串         （round14 的 27378 / 27778）
-  3. `.out` 超过判题器 `RLIMIT_FSIZE` 2MB            （00000 因此被永久排除）
+  3. `.out` 超过判题器输出上限 judge.OUTPUT_LIMIT_BYTES（2026-12-07 起 64MB；00000 当年因 2MB 被永久排除）
   4. 浮点输出里的循环小数                             （28748：题面允许 10^-6 容差，
                                                        我们却精确比对，会误杀）
   5. 第 0 组是题面样例、期望输出却和题面对不上         （01830：参考实现漏了对角线，
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 TESTS = ROOT / "data" / "openjudge" / "tests"
-FSIZE_LIMIT = 2 * 1024 * 1024          # judge.py 的 RLIMIT_FSIZE
+from judge import OUTPUT_LIMIT_BYTES as FSIZE_LIMIT  # noqa: E402  判题器每组输出上限，与 judge.py 同一个数
 DEGENERATE = re.compile(r"is present|nonempty|non-?empty", re.I)
 FLOAT_TOKEN = re.compile(r"^-?\d+\.\d+$")
 # 小数位超过这个数就当成「循环小数四舍五入」——1/6、1/3 之类都会落在这边。
@@ -199,7 +199,7 @@ def check_degenerate_constraints():
 
 
 def check_output_size():
-    """3. .out 超过判题器 2MB —— 学生的正确解法会被 Output Limit Exceeded 打掉。"""
+    """3. .out 超过判题器输出上限 —— 学生的正确解法会被 Output Limit Exceeded 打掉。"""
     bad = []
     for number, made in active_dirs():
         for path in (made / "data").glob("*.out"):

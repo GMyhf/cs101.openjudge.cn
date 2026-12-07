@@ -196,9 +196,14 @@ class JudgeCoreTests(unittest.TestCase):
         self.assertIn("CPU", result["message"])
 
     def test_output_limit_is_enforced(self):
-        source = "print('x' * (2 * 1024 * 1024 + 1))\n"
+        source = f"print('x' * ({judge_module.OUTPUT_LIMIT_BYTES} + 1))\n"
         result = judge(BOOK, PROBLEM, "python", source)
         self.assertEqual(result["status"], "Output Limit Exceeded")
+
+    def test_output_over_the_old_2mb_limit_is_judged_normally(self):
+        """2026-12-07 前写死 2MB：标准输出 6.9MB 的私有题 1000021 任何正确程序都判输出超限。"""
+        result = judge(BOOK, PROBLEM, "python", "print('x' * (3 * 1024 * 1024))\n")
+        self.assertNotEqual(result["status"], "Output Limit Exceeded", result)
 
     def test_problem_without_test_data_is_reported(self):
         result = judge(BOOK, "NODATA", "python", SUM_SOURCE)
