@@ -527,11 +527,11 @@ BOOK_META = {
     "2024sp_routine": {"name": "数算2024spring每日选做"},
     "private": {"name": "私有题库"},
 }
-# 私有题库 → 能看到它的用户（人拍板 2026-10-09：只给 GMyhf）。题号从 1000000 起，
+# 私有题库 → 能看到它的用户。题号从 1000000 起，
 # 和 OpenJudge 全局题号（目前最大 3 万出头）不会撞，limits.json 按题号取限时也就不串。
 # 看不到的人：目录、首页、题库页、题面、提交记录、运行样例、提交一律当它不存在（404），
 # 不是 403 —— 403 等于告诉人「这里有东西」。闸门在 `book_visible`，别在各路由里另写一份。
-PRIVATE_BOOKS = {"private": ("GMyhf",)}
+PRIVATE_BOOKS = {"private": ("GMyhf", "RainFestival")}
 # 下线题库保留镜像数据与历史提交，但不再展示、访问或接受判题。
 OFFLINE_BOOKS = frozenset({"25dsapre", "dsapre"})
 SMTP_ENV_FILE = ROOT / "data" / ".smtp.env"

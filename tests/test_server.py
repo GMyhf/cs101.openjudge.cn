@@ -528,8 +528,8 @@ print(\"YES\" if w % 2 == 0 else \"NO\")
         self.assertEqual(request(self.port, "GET", "/api/books/practice/")[0], 200)
         self.assertEqual(request(self.port, "GET", "/book/pctbook/")[0], 200)
 
-    def test_private_book_is_visible_only_to_gmyhf(self):
-        """私有题库（2026-10-09 人拍板：只有 GMyhf 看得到）。
+    def test_private_book_is_visible_only_to_allowed_users(self):
+        """私有题库仅对白名单内的用户开放。
 
         看不到的人在每条路上都得到「没有这东西」：目录、首页、题库页、题面、
         提交记录、运行样例、提交。漏一条就等于公开 —— 所以逐条钉。
@@ -537,6 +537,8 @@ print(\"YES\" if w % 2 == 0 else \"NO\")
         PRIVATE_SOURCE = (ROOT / "data/openjudge/tests/private/1000000_made/samplecode.py"
                           ).read_text(encoding="utf-8")
         admin = self._admin_cookie()
+        member = self.register_and_login("RainFestival", "Member-pass-123")
+        self.assertEqual(request(self.port, "GET", "/book/private/", cookie=member)[0], 200)
         student = self.register_and_login("private_peek", "Peek-pass-123")
         for viewer in (None, student):
             for path in ("/private/1000000/", "/private/1000000/submit/", "/book/private/",
