@@ -154,6 +154,10 @@ TOTAL_HARD_CAP_S = 300
 SPECIAL_CHECKER_TIMEOUT_S = 1.0
 SAMPLE_STDIN_LIMIT = 64 * 1024
 SAMPLE_OUTPUT_LIMIT = 64 * 1024
+# 每组输出（stdout，经管道收回，不受 RLIMIT_FSIZE 管）超过它判 Output Limit Exceeded。
+# 原来写死 2MB；2026-12-07 人拍板放宽到 64MB：私有题 1000021（平台 31895 猫猫挂风铃）标准输出
+# 最大 6.9MB，2MB 下任何正确程序都判输出超限，而平台上能过。沙箱写文件的 RLIMIT_FSIZE 仍是 2MiB。
+OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024
 DOTNET_ADDRESS_SPACE = 2 * 768 * 1024 * 1024
 DOTNET_FILE_SIZE = 16 * 1024 * 1024
 LIMITS_CACHE = {}
@@ -1277,7 +1281,7 @@ def _judge(item, book, problem_id, language, source, collect_case_times):
                 return total_timeout(index)
             actual = result.stdout.decode(errors="replace")
             metrics = {"time_ms": round((time.perf_counter() - overall_started) * 1000), "memory_kb": peak_memory}
-            if len(actual.encode()) > 2 * 1024 * 1024: return {"status": "Output Limit Exceeded", "case": index, **metrics}
+            if len(actual.encode()) > OUTPUT_LIMIT_BYTES: return {"status": "Output Limit Exceeded", "case": index, **metrics}
             if result.returncode in {-signal.SIGXCPU, -signal.SIGKILL}: return {"status": "Time Limit Exceeded", "case": index, **metrics, "message": "单组测试超过 CPU 限制。"}
             if result.returncode != 0: return {"status": "Runtime Error", "case": index, **metrics, "message": result.stderr.decode(errors="replace")[-4000:]}
             checker = item.get("special_checker")
