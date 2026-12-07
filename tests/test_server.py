@@ -118,6 +118,9 @@ class ServerApiTests(unittest.TestCase):
             # （开着等于「知道邮箱就能拿到该邮箱的账号链接」），所以测试里显式打开，
             # 让「这是开发专用行为」在代码里看得见，而不是依赖它恰好默认开着。
             "CS101_SHOW_ACCOUNT_LINKS": "1",
+            # 私有题库用夹具（编的题），不用本机 data/private/ 里的真私有题：CI 上没有它，
+            # 本机有也不该让测试结果随私有题增减而变
+            "CS101_PRIVATE_DIR": str(ROOT / "tests" / "fixtures" / "private_book"),
         })
         for key in ("CS101_SMTP_HOST", "CS101_SMTP_PORT", "CS101_SMTP_USER",
                     "CS101_SMTP_PASSWORD", "CS101_SMTP_FROM", "CS101_PUBLIC_URL"):
@@ -534,7 +537,8 @@ print(\"YES\" if w % 2 == 0 else \"NO\")
         看不到的人在每条路上都得到「没有这东西」：目录、首页、题库页、题面、
         提交记录、运行样例、提交。漏一条就等于公开 —— 所以逐条钉。
         """
-        PRIVATE_SOURCE = (ROOT / "data/openjudge/tests/private/1000000_made/samplecode.py"
+        # 私有题在夹具 tests/fixtures/private_book/（CS101_PRIVATE_DIR），线上在 data/private/
+        PRIVATE_SOURCE = (ROOT / "tests/fixtures/private_book/tests/private/1000000_made/samplecode.py"
                           ).read_text(encoding="utf-8")
         admin = self._admin_cookie()
         member = self.register_and_login("RainFestival", "Member-pass-123")
@@ -552,7 +556,7 @@ print(\"YES\" if w % 2 == 0 else \"NO\")
                 self.assertFalse([p for p in payload["problems"] if p["book"] == "private"],
                                  (viewer, query))
             # 题面全文检索也是一条路：搜私有题题面里的词，看不到的人一条都不能命中
-            hits = json.loads(request(self.port, "GET", "/api/search?q=nextval", cookie=viewer)[2])
+            hits = json.loads(request(self.port, "GET", "/api/search?q=privatefixture", cookie=viewer)[2])
             self.assertFalse([m for m in hits["matches"] if m["book"] == "private"], viewer)
         for path in ("/api/run", "/api/submit"):
             status, _, _ = request(self.port, "POST", path, {
@@ -563,17 +567,15 @@ print(\"YES\" if w % 2 == 0 else \"NO\")
         # GMyhf 看得到、交得上
         status, _, body = request(self.port, "GET", "/private/1000000/", cookie=admin)
         self.assertEqual(status, 200)
-        self.assertIn("KMP 字符比较次数（nextval）", body.decode("utf-8"))
-        hits = json.loads(request(self.port, "GET", "/api/search?q=nextval", cookie=admin)[2])
+        self.assertIn("夹具私有题：两数之和", body.decode("utf-8"))
+        hits = json.loads(request(self.port, "GET", "/api/search?q=privatefixture", cookie=admin)[2])
         self.assertIn(("private", "1000000"), {(m["book"], m["id"]) for m in hits["matches"]})
         status, _, body = request(self.port, "GET", "/api/books/private/", cookie=admin)
         self.assertEqual(status, 200)
-        self.assertEqual([p["id"] for p in json.loads(body)["problems"]],
-                         [str(number) for number in range(1000000, 1000018)])
+        self.assertEqual([p["id"] for p in json.loads(body)["problems"]], ["1000000"])
         full = json.loads(request(self.port, "GET", "/api/catalog", cookie=admin)[2])
-        self.assertEqual(full["book_meta"]["private"], {"name": "私有题库", "count": 18})
-        self.assertEqual([p["id"] for p in full["problems"] if p["book"] == "private"],
-                         [str(number) for number in range(1000000, 1000018)])
+        self.assertEqual(full["book_meta"]["private"], {"name": "私有题库", "count": 1})
+        self.assertEqual([p["id"] for p in full["problems"] if p["book"] == "private"], ["1000000"])
         # 「收录 N 题」只算公开题：私有题不该让所有人看到的总数变
         anonymous = json.loads(request(self.port, "GET", "/api/catalog")[2])
         def key(item):

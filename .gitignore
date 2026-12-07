@@ -32,3 +32,11 @@ collab/review-input.md
 server.log
 *.log
 .env
+
+# 私有题库（2026-12-07）：本仓库在 GitHub 上公开，私有题一个字节都不能进来。
+# 私有题全部放在 data/private/（私有仓库 GMyhf/cs101-private 的克隆，见 judge.private_mirror）；
+# 下面两行防的是有人照旧把私有题写回 data/openjudge/。
+data/private
+data/openjudge/pages/private__*
+data/openjudge/tests/private/
+data/openjudge/tests/private/**

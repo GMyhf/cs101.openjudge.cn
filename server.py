@@ -23,8 +23,8 @@ from email.message import EmailMessage
 from html import escape, unescape
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
-from judge import (SANDBOX_PATH, check_syntax, execution_limits, file_version, judge, language_version,
-                   parse_diagnostics, problem_exists, run_sample)
+from judge import (SANDBOX_PATH, catalog_files_version, check_syntax, execution_limits, file_version, judge, language_version,
+                   load_catalog, page_path, parse_diagnostics, problem_exists, run_sample)
 
 ROOT = Path(__file__).parent
 DB = Path(os.environ.get("CS101_DB", ROOT / "data" / "course.db"))
@@ -840,7 +840,7 @@ def catalog_title(item):
     key = (item.get("book", ""), item.get("id", ""))
     if key in CATALOG_TITLE_CACHE:
         return CATALOG_TITLE_CACHE[key]
-    page = MIRROR / "pages" / f"{key[0]}__{key[1]}.html"
+    page = page_path(key[0], key[1], MIRROR)
     title = key[1]
     if page.is_file():
         text = page.read_text(encoding="utf-8", errors="replace")
@@ -875,9 +875,9 @@ def catalog_raw():
     catalog_path = MIRROR / "catalog.json"
     if not catalog_path.is_file():
         return {"problems": []}
-    version = file_version(catalog_path)
+    version = catalog_files_version(MIRROR)  # 含 data/private/catalog.json，见 judge.private_mirror
     if CATALOG_RAW_CACHE is None or version is None or CATALOG_RAW_VERSION != version:
-        CATALOG_RAW_CACHE = json.loads(catalog_path.read_text(encoding="utf-8"))
+        CATALOG_RAW_CACHE = load_catalog(MIRROR)
         CATALOG_RAW_VERSION = version
         CATALOG_FULL_CACHE = None
     return CATALOG_RAW_CACHE
@@ -911,7 +911,7 @@ def search_index():
         index = {}
         for item in raw.get("problems", []):
             book, pid = item.get("book", ""), item.get("id", "")
-            text = statement_plain_text(MIRROR / "pages" / f"{book}__{pid}.html")
+            text = statement_plain_text(page_path(book, pid, MIRROR))
             index[(book, pid)] = (catalog_title(item) + " " + text).casefold(), text
         SEARCH_INDEX_CACHE, SEARCH_INDEX_VERSION = index, CATALOG_RAW_CACHE
     return SEARCH_INDEX_CACHE
@@ -1807,7 +1807,7 @@ profile.onsubmit=async e=>{e.preventDefault();message.textContent='';const r=awa
         submit_page = re.fullmatch(r"/(codeforces|pctbook|2025sp_routine|25dsapre|2024fallroutine|2024sp_routine|dsapre|routine|practice|private)/([^/]+)/submit/", path)
         if submit_page:
             book, problem_id = submit_page.groups()
-            page = MIRROR / "pages" / f"{book}__{problem_id}.html"
+            page = page_path(book, problem_id, MIRROR)
             if page.is_file():
                 self.send_html(self.submission_page(page, book, problem_id)); return
         # 题库页。三个标签页共用一份模板，视图名由服务端定，前端不去猜 URL。
@@ -1832,7 +1832,7 @@ profile.onsubmit=async e=>{e.preventDefault();message.textContent='';const r=awa
         local_problem = re.fullmatch(r"/(codeforces|pctbook|2025sp_routine|25dsapre|2024fallroutine|2024sp_routine|dsapre|routine|practice|private)/([^/]+)/", path)
         if local_problem:
             book, problem = local_problem.groups()
-            page = MIRROR / "pages" / f"{book}__{problem}.html"
+            page = page_path(book, problem, MIRROR)
             if page.is_file():
                 self.send_html(self.submission_page(page, book, problem)); return
         if path == "/api/course":

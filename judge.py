@@ -48,6 +48,82 @@ def file_version(path):
     return (stat.st_mtime_ns, stat.st_size)
 
 
+# —— 私有题库的数据不进公开仓库（2026-12-07）——
+#
+# 本仓库在 GitHub 上是公开的，而 2026-10-09 起私有题的题面、数据、catalog 条目一直随仓库入库，
+# 等于对全网公开。现在私有题只放在与 MIRROR 同级的 `data/private/`：它是私有仓库
+# GMyhf/cs101-private 的克隆，公开仓库里整个 gitignore。布局与 MIRROR 相同：
+#   catalog.json（只有私有条目）、limits.json、pages/<题库>__<题号>.html、tests/<题库>/<题号>_made/
+# 私有 catalog 里的路径相对 `data/private/`，合并时改写成相对 MIRROR（`../private/...`），
+# 判题、样例、提示各处照旧拿 `MIRROR / 路径` 去读。没有这个目录就当没有私有题。
+# 目录跟着 MIRROR 走（`MIRROR.parent / "private"`）：测试把 MIRROR 换成夹具时，
+# 不会把本机真实的私有题混进夹具目录。
+PRIVATE_PATH_FIELDS = ("checker", "interactor", "code_prefix", "code_suffix")
+
+
+def private_mirror(mirror=None):
+    override = os.environ.get("CS101_PRIVATE_DIR")  # 测试服务器指向夹具 tests/fixtures/private_book/
+    return Path(override) if override else (mirror or MIRROR).parent / "private"
+
+
+def private_catalog_rows(mirror=None):
+    """私有 catalog 的条目，路径改写成相对 MIRROR；没有或读不了就是空表。"""
+    mirror = mirror or MIRROR
+    root = private_mirror(mirror)
+    try:
+        rows = json.loads((root / "catalog.json").read_text(encoding="utf-8")).get("problems", [])
+    except (OSError, ValueError, AttributeError):
+        return []
+    prefix = os.path.relpath(root, mirror)
+    merged = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        row = dict(row)
+        if isinstance(row.get("test_cases"), list):
+            row["test_cases"] = [{**case, "input": f"{prefix}/{case['input']}", "output": f"{prefix}/{case['output']}"}
+                                 for case in row["test_cases"]
+                                 if isinstance(case, dict) and "input" in case and "output" in case]
+        for field in PRIVATE_PATH_FIELDS:
+            if isinstance(row.get(field), str):
+                row[field] = f"{prefix}/{row[field]}"
+        merged.append(row)
+    return merged
+
+
+def catalog_files_version(mirror=None):
+    """公开与私有两份 catalog.json 合起来的缓存键；任一份刚改过就返回 None（别信缓存）。
+    公开那份不存在时抛 OSError，与原来只看一份时一样。"""
+    mirror = mirror or MIRROR
+    versions = [file_version(mirror / "catalog.json")]
+    try:
+        versions.append(file_version(private_mirror(mirror) / "catalog.json"))
+    except OSError:
+        versions.append("absent")
+    return None if None in versions else tuple(versions)
+
+
+def load_catalog(mirror=None):
+    """公开 catalog.json 加上私有条目（同一题两边都有时以私有为准）。"""
+    mirror = mirror or MIRROR
+    catalog = json.loads((mirror / "catalog.json").read_text(encoding="utf-8"))
+    private = private_catalog_rows(mirror)
+    if private:
+        keys = {(row.get("book"), row.get("id")) for row in private}
+        problems = [item for item in catalog.get("problems", [])
+                    if not isinstance(item, dict) or (item.get("book"), item.get("id")) not in keys] + private
+        catalog = {**catalog, "problems": problems, "count": len(problems)}
+    return catalog
+
+
+def page_path(book, problem_id, mirror=None):
+    """题面文件：私有目录里有就用它，否则用 MIRROR/pages。"""
+    mirror = mirror or MIRROR
+    name = f"{book}__{problem_id}.html"
+    private = private_mirror(mirror) / "pages" / name
+    return private if private.is_file() else mirror / "pages" / name
+
+
 # CPython 与 PyPy3 都跑 .py 源码，但是两个独立解释器：本机 PyPy 是 Python 3.9，
 # 宿主 CPython 是 3.12，语法能力并不一致，所以 PyPy 的语法检查必须交给它自己做。
 CPYTHON_LANGUAGES = {"python", "py", "python3"}
@@ -96,6 +172,10 @@ def problem_limits(number):
             LIMITS_CACHE.update(json.loads(path.read_text(encoding="utf-8"))["limits"])
         except (OSError, ValueError, KeyError):
             LIMITS_CACHE["__missing__"] = True
+        try:  # 私有题的限时在 data/private/limits.json（见 private_mirror）
+            LIMITS_CACHE.update(json.loads((private_mirror() / "limits.json").read_text(encoding="utf-8"))["limits"])
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     row = LIMITS_CACHE.get(str(number))
     return row if isinstance(row, dict) else None
 
@@ -478,15 +558,14 @@ def problem_exists(book, problem_id):
     keeps the judge independent from server.py's catalog cache.
     """
     global PROBLEM_KEYS_CACHE, PROBLEM_KEYS_VERSION
-    catalog_path = MIRROR / "catalog.json"
     try:
-        version = file_version(catalog_path)
+        version = catalog_files_version()
     except OSError:
         return False
     with PROBLEM_KEYS_LOCK:
         if PROBLEM_KEYS_CACHE is None or version is None or version != PROBLEM_KEYS_VERSION:
             try:
-                catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+                catalog = load_catalog()
             except (OSError, ValueError):
                 return False
             PROBLEM_KEYS_CACHE = frozenset(
@@ -863,7 +942,7 @@ INTERACTIVE_VERDICTS = {"accepted": "Accepted", "wrong": "Wrong Answer", "tle": 
 
 def catalog_item(book, problem_id):
     try:
-        catalog = json.loads((MIRROR / "catalog.json").read_text(encoding="utf-8"))
+        catalog = load_catalog()
     except (OSError, ValueError):
         return None
     return next((p for p in catalog.get("problems", [])

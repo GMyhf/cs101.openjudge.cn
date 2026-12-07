@@ -13,10 +13,11 @@
 写法约定：每个校验器读一整份输入文本，返回 `None` 表示合规，返回一句话表示哪条越界。
 引用题面时写明数值，方便对着镜像题面逐字复核。
 """
-import json
 import re
 import unittest
 from pathlib import Path
+
+from judge import load_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 MIRROR = ROOT / "data" / "openjudge"
@@ -755,12 +756,19 @@ DISTINCTNESS_EXEMPT = {("practice", "01958"): "题面：There is no input."}
 class InputContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        catalog = json.loads((MIRROR / "catalog.json").read_text(encoding="utf-8"))
+        # 私有题在 data/private/（不进公开仓库，见 judge.private_mirror）：有就一起核，
+        # 干净克隆和 CI 上没有，私有题的契约跳过，公开题照旧一条不许缺
+        catalog = load_catalog(MIRROR)
         cls.rows = {(item["book"], item["id"]): item for item in catalog["problems"]}
+
+    def missing_private(self, key):
+        return key[0] == "private" and key not in self.rows
 
     def test_every_case_satisfies_the_statement(self):
         failures = []
         for key, check in VALIDATORS.items():
+            if self.missing_private(key):
+                continue
             row = self.rows.get(key)
             self.assertIsNotNone(row, f"{key} 不在 catalog 里")
             cases = row.get("test_cases") or []
@@ -780,7 +788,7 @@ class InputContractTests(unittest.TestCase):
     def test_cases_are_distinct(self):
         """手改数据的另一种塌陷：21 组里出现重复（456A/2184F 上真的发生过）。"""
         for key in VALIDATORS:
-            if key in DISTINCTNESS_EXEMPT:
+            if key in DISTINCTNESS_EXEMPT or self.missing_private(key):
                 continue
             cases = self.rows[key].get("test_cases") or []
             texts = {(MIRROR / case["input"]).read_bytes() for case in cases}

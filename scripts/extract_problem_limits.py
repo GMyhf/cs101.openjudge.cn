@@ -11,6 +11,9 @@
 其余只给总量。我们的判题器是逐组跑的，所以：
   · 有单点限时 -> 用单点
   · 只有总限时 -> 用总限时（偏宽松，宁可放过也不误杀；总量另有预算兜底）
+
+私有题（2026-12-07 起）题面在 data/private/pages/，限时写到 data/private/limits.json，
+不进公开的 limits.json（见 judge.private_mirror）；没有 data/private/ 就只写公开那份。
 """
 import html
 import json
@@ -20,11 +23,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MIRROR = ROOT / "data" / "openjudge"
+PRIVATE = ROOT / "data" / "private"
 
 
-def main():
+def extract(pages):
     limits, seen = {}, Counter()
-    for path in sorted((MIRROR / "pages").glob("*.html")):
+    for path in sorted(pages.glob("*.html")):
+        if pages == MIRROR / "pages" and path.name.startswith("private__"):
+            continue  # 旧克隆里残留的私有题面，不能写回公开的 limits.json
         match = re.search(r"__[A-Z]?(\d+)\.html$", path.name)
         if not match:
             continue
@@ -45,13 +51,23 @@ def main():
         if old is None or (row["case_ms"] or row["total_ms"] or 0) > (old["case_ms"] or old["total_ms"] or 0):
             limits[number] = row
         seen[bool(per_case)] += 1
+    return limits, seen
 
-    out = {"source": "data/openjudge/pages/*.html", "count": len(limits),
+
+def write(root, source):
+    limits, seen = extract(root / "pages")
+    out = {"source": source, "count": len(limits),
            "with_case_limit": seen[True], "total_only": seen[False],
            "limits": {str(k): v for k, v in sorted(limits.items())}}
-    (MIRROR / "limits.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
-                                        encoding="utf-8")
-    print(f"抽出 {len(limits)} 题的限制；其中 {seen[True]} 题给了单个测试点限时")
+    (root / "limits.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n",
+                                      encoding="utf-8")
+    print(f"{source}：抽出 {len(limits)} 题的限制；其中 {seen[True]} 题给了单个测试点限时")
+
+
+def main():
+    write(MIRROR, "data/openjudge/pages/*.html")
+    if (PRIVATE / "pages").is_dir():
+        write(PRIVATE, "data/private/pages/*.html")
     return 0
 
 
