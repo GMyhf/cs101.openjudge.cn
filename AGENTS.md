@@ -24,6 +24,7 @@ This file provides guidance to the AI agent when working with code in this repos
 
 ## 数据规则（gitignore 非直觉）
 
+- **私有题（`private` 题库）一个字节都不入库**（本仓库在 GitHub 公开）：题面、数据、catalog 条目全在 `data/private/`（私有仓库 GMyhf/cs101-private 的克隆，已 gitignore），见 `docs/管理员手册.md`「私有题库」。
 - `data/openjudge/tests/**` 默认不入库；例外：自产的 `*_made/` 与课题组 `*_GMyhf/` 目录**必须入库**（.gitignore 里用 `!` 翻回）。
 - `1000-1999`/`2000-2999`/`3000-3682` 三个桶里的非 `*_made/` 目录是 2008 年私人工作目录，**不参与判题**（判据见 `scripts/index_tests.py · ARCHIVE_BUCKETS`）。
 - 取自他人 Accepted 提交的 `samplecode.py`/`producecase.py`（文件头有 `License: not declared ...`）新增时必须保留同样的头部署名（提交号 + 来源链接 + 许可状态）。

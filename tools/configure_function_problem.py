@@ -6,23 +6,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIRROR = ROOT / "data/openjudge"
+PRIVATE = ROOT / "data/private"  # 私有题库（见 judge.private_mirror）：条目、数据都在这里，不进公开仓库
 LANGUAGES = ("python", "pypy3", "cpp", "c", "csharp", "fsharp", "vbnet", "swift", "objc")
 
 
 def configure(book, problem, prefix, suffix, languages, samples):
-    """只配置现有题目；测试数据、题面和其他判题钩子保持原样。"""
-    catalog_path = MIRROR / "catalog.json"
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    row = next((r for r in catalog["problems"] if r["book"] == book and r["id"] == problem), None)
+    """只配置现有题目；测试数据、题面和其他判题钩子保持原样。
+    先找私有 catalog（data/private/），再找公开的；改哪份就写回哪份，路径相对各自的根目录。"""
+    for base in (PRIVATE, MIRROR):
+        catalog_path = base / "catalog.json"
+        if not catalog_path.is_file():
+            continue
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        row = next((r for r in catalog["problems"] if r["book"] == book and r["id"] == problem), None)
+        if row is not None:
+            break
+    else:
+        row = None
     if row is None or not row.get("test_cases"):
         raise ValueError("请先收录题面和测试数据，再配置函数提交")
-    roots = {(MIRROR / case[key]).resolve().parent.parent
+    roots = {(base / case[key]).resolve().parent.parent
              for case in row["test_cases"] for key in ("input", "output")}
     if len(roots) != 1:
         raise ValueError("函数题的测试数据必须位于同一个数据目录")
     directory = roots.pop()
-    if not directory.is_relative_to((MIRROR / "tests").resolve()):
-        raise ValueError("测试数据目录必须位于 data/openjudge/tests 内")
+    if not directory.is_relative_to((base / "tests").resolve()):
+        raise ValueError(f"测试数据目录必须位于 {base.relative_to(ROOT) if base.is_relative_to(ROOT) else base}/tests 内")
     languages = list(dict.fromkeys(languages))
     if not languages or any(lang not in LANGUAGES for lang in languages):
         raise ValueError("请选择支持的提交语言")
@@ -44,7 +53,7 @@ def configure(book, problem, prefix, suffix, languages, samples):
              "samples.json": json.dumps(public, ensure_ascii=False, indent=2) + "\n"}
     for name, text in files.items():
         (directory / name).write_text(text, encoding="utf-8")
-    relative = directory.relative_to(MIRROR.resolve())
+    relative = directory.relative_to(base.resolve())
     row.update({"code_prefix": str(relative / "preset_code.py"),
                 "code_suffix": str(relative / "preset_suffix.py"),
                 "code_languages": languages, "sample_cases": public})

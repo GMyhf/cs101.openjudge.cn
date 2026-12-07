@@ -19,7 +19,11 @@ class FunctionSubmissionTests(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
-        self.mirror = Path(work.name)
+        # 与线上同一布局：公开目录 openjudge/ 里没有这道题，私有题全在同级的 private/（judge.private_mirror）
+        public = Path(work.name) / "openjudge"
+        public.mkdir()
+        (public / "catalog.json").write_text(json.dumps({"count": 0, "problems": []}))
+        self.mirror = Path(work.name) / "private"
         self.directory = self.mirror / "tests/private/1000002_made"
         data = self.directory / "data"
         data.mkdir(parents=True)
@@ -39,8 +43,9 @@ class FunctionSubmissionTests(unittest.TestCase):
         patcher = patch.object(judge, "LIMITS_CACHE", {})
         patcher.start()
         self.addCleanup(patcher.stop)
-        for module in (configure, judge, private):
-            patcher = patch.object(module, "MIRROR", self.mirror)
+        for module, name, value in ((configure, "MIRROR", public), (configure, "PRIVATE", self.mirror),
+                                    (judge, "MIRROR", public), (private, "PRIVATE", self.mirror)):
+            patcher = patch.object(module, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
         patcher = patch.object(private, "CATALOG", self.catalog)
