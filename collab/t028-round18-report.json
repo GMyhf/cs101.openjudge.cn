@@ -1203,24 +1203,24 @@
         "status": "passed",
         "failed_seeds": []
       },
-      "test_cases": 40,
+      "test_cases": 39,
       "max_input_bytes": 19,
       "max_output_bytes": 3,
       "constraint": "distinct interior ball coordinates, diagonal unit direction and nonnegative energy describe the 16-by-5 table",
       "constraint_counterexample": "1 1\n1 1\n1 0\n2",
       "self_audit": {
         "distinct_cases": {
-          "total": 40,
-          "distinct": 40,
+          "total": 39,
+          "distinct": 39,
           "threshold": 15,
           "status": "passed"
         },
         "constant_output_probe": {
-          "frequency": 30,
-          "total": 40,
+          "frequency": 27,
+          "total": 39,
           "status": "rejected",
           "exemption": null,
-          "share": 0.75
+          "share": 0.692
         },
         "sample_is_case_zero": {
           "input_matches": "passed",
@@ -1229,7 +1229,7 @@
         },
         "samplecode_recompute": {
           "status": "passed",
-          "cases": 40,
+          "cases": 39,
           "mismatched": []
         },
         "constraint_checklist": {
@@ -1267,7 +1267,8 @@
           "max_int": 249,
           "min_int": -1
         }
-      }
+      },
+      "rework_2026_12_10": "参考解换成平台核对过的实现（Accepted 54133260，GPT 独立实现 54133262 亦 Accepted）；第 13、18 组答案 -1→1，第 36 组两份 AC 实现答案不同、删去。自检数字按删后 39 组重算。"
     },
     {
       "local_number": 18177,
