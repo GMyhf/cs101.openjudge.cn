@@ -1,13 +1,12 @@
 import random,re,subprocess,sys,tempfile
 from pathlib import Path
-REFERENCE="# External reference: cs101.openjudge.cn practice/19493 statistics, Accepted solution 43122575.\n# Source: http://cs101.openjudge.cn/practice/solution/43122575/\n# Statistics: http://cs101.openjudge.cn/practice/19493/statistics/\n# License: not declared on submission page; no license inferred\nm=int(input())\nfor _ in range(m):\n    l=list(map(float,input().split()))\n    t=str(l[0])\n    if t[-2]=='.':\n        flag=1\n    else:\n        flag=2\n    ans=[]\n    for i in range(len(l)-4):\n        c=sum(l[i:i+5])/5\n        ans.append(round(c,flag))\n    print(*ans)\n"
+REFERENCE="# External reference: cs101.openjudge.cn practice/19493 statistics, Accepted solution 43122575.\n# Source: http://cs101.openjudge.cn/practice/solution/43122575/\n# Statistics: http://cs101.openjudge.cn/practice/19493/statistics/\n# License: not declared on submission page; no license inferred\n# Modified 2026-12-13: 题面规定 round(moving_ave, 2)，原提交按每行首个数的小数位数决定保留几位（354.78 会写成 354.8），已改为一律两位\nm=int(input())\nfor _ in range(m):\n    l=list(map(float,input().split()))\n    ans=[]\n    for i in range(len(l)-4):\n        c=sum(l[i:i+5])/5\n        ans.append(round(c,2))\n    print(*ans)\n"
 LANGUAGE='Python3'
 SAMPLE='2\n1.0 2.0 3.0 4.0 5.0 6.0 7.0\n4.97 4.99 5.08 5.03 4.98 4.95 5.02\n'
 GENERATOR_NAME='g19493'
-# 题面只说「小数点后有一位或者两位」并按 round 保留位数，没说同一行精度混杂时保留几位；
-# 参考解按 str(首个数) 决定位数。为避开歧义：每行统一精度（整行都写一位或整行都写两位），
-# 两位小数行的首个数百分位非零（保证 str 后仍是两位）。统一精度下 5 项和除以 5 的结果
-# 是保留单位的 0.2 倍数，永远不会落在 .5 舍入临界上，与求和方式无关。
+# 题面规定用 round(moving_ave, 2)，所以收盘价是一位还是两位小数，平均值都保留到两位。
+# 每行统一精度；5 项和除以 5 是 0.002（两位小数行）或 0.02（一位小数行）的倍数，
+# 永远不会落在 .5 舍入临界上，与求和方式无关。
 NUM=re.compile(r"[0-9]+\.([0-9]{1,2})")
 def valid(text):
     lines=text.split("\n")
