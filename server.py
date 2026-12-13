@@ -255,6 +255,24 @@ def markdown_body(text):
     return text[start.start():]
 
 
+def problem_content(text):
+    """`<dl class="problem-content">` 里面的题面，按 dl 层数配平取整块。
+
+    不能用非贪婪的 `.*?</dl>`：30887 这类题的描述里还套着一层 `<dl>`，非贪婪匹配
+    停在内层的 `</dl>`，输入、输出和样例整段丢掉，学生在提交页只看得到描述。
+    没有题面、或外层没有闭合（边界不可信）就返回 None。
+    """
+    start = re.search(r'<dl class="problem-content">', text)
+    if not start:
+        return None
+    depth = 1
+    for tag in re.finditer(r'<(/?)dl\b[^>]*>', text[start.end():], re.I):
+        depth += -1 if tag.group(1) else 1
+        if depth == 0:
+            return text[start.end():start.end() + tag.start()]
+    return None
+
+
 JUDGE_SLOTS = set()
 JUDGE_SLOTS_LOCK = threading.Lock()
 
@@ -1585,10 +1603,10 @@ class Handler(BaseHTTPRequestHandler):
         title_html = title_match.group(1).strip() if title_match else f"{problem} 题目"
         title = re.sub(r"<[^>]+>", "", unescape(title_html)).strip()
         params = re.search(r'<dl class="problem-params">(.*?)</dl>', text, re.S)
-        content = re.search(r'<dl class="problem-content">(.*?)</dl>', text, re.S)
+        content = problem_content(text)
         stats = re.search(r'<div class="problem-statistics[^>]*>.*?<dl>(.*?)</dl>', text, re.S)
         params_html = params.group(1).strip() if params else ""
-        content_html = content.group(1).strip() if content else "<dt>提示</dt><dd>题面暂未解析。</dd>"
+        content_html = content.strip() if content else "<dt>提示</dt><dd>题面暂未解析。</dd>"
         stats_html = stats.group(1).strip() if stats else ""
         return title, params_html, content_html, stats_html
 
@@ -1615,15 +1633,15 @@ class Handler(BaseHTTPRequestHandler):
         # 零宽空格不算内容：str.strip() 不去掉 U+200B，31183 的空样例就是它，
         # 改动前被当成真样例下发，「运行样例」喂进去一个 "\u200b"，学生看到的是 RE。
         if not raw_input.replace("\u200b", "").strip() and not raw_output.replace("\u200b", "").strip():
-            content = re.search(r'<dl class="problem-content">(.*?)</dl>', text, re.S)
+            content = problem_content(text)
             if content:
-                cases = parse_embedded_html_samples(content.group(1))
+                cases = parse_embedded_html_samples(content)
             if not cases:
                 cases = parse_embedded_html_samples(inline_gzip_statement(text))
         if raw_input.strip() == "见描述" and raw_output.strip() == "见描述":
-            content = re.search(r'<dl class="problem-content">(.*?)</dl>', text, re.S)
+            content = problem_content(text)
             if content:
-                cases = parse_embedded_html_samples(content.group(1))
+                cases = parse_embedded_html_samples(content)
         if SAMPLE_ANY.search(raw_input) or SAMPLE_ANY.search(raw_output):
             # 标注式题面里两个 <dl> 的分工是乱的：T27237 把样例 1 的输入和输出
             # 一起塞进「样例输入」，样例 2 整组塞进「样例输出」。所以合起来再切。

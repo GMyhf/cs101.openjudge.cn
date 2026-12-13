@@ -699,6 +699,35 @@ print(\"YES\" if w % 2 == 0 else \"NO\")
         self.assertEqual(sample["cases"][-1], {"input": "6\n10\n-3\n8\nEND", "output": "15"})
         self.assertEqual(sample["input"], sample["cases"][0]["input"])
 
+    def test_nested_statement_keeps_input_output_and_samples(self):
+        """描述里还套着一层 `<dl>` 的题，提交页也要给出输入、输出和样例。
+
+        非贪婪的 `.*?</dl>` 停在内层，30887 等 13 题的提交页曾只剩描述。
+        """
+        sys.path.insert(0, str(ROOT))
+        try:
+            import server
+        finally:
+            sys.path.pop(0)
+        wrap = '<dl class="problem-content">%s</dl><div class="problem-statistics"><dl><dt>通过率</dt></dl></div>'
+        inner = '<dt>描述</dt><dd><dl class="problem-content"><dd>a</dd></dl></dd><dt>输入</dt><dd>b</dd>'
+        self.assertEqual(server.problem_content(wrap % inner), inner)
+        self.assertEqual(server.problem_content(wrap % "<dt>描述</dt><dd>a</dd>"), "<dt>描述</dt><dd>a</dd>")
+        self.assertIsNone(server.problem_content("<p>没有题面</p>"))
+        self.assertIsNone(server.problem_content('<dl class="problem-content"><dt>描述</dt><dd>没有闭合</dd>'))
+        handler = server.Handler.__new__(server.Handler)
+        # 全库都查：镜像页里有「输入」「输出」「样例」的，提交页一段都不能少。
+        for page in sorted((ROOT / "data/openjudge/pages").glob("*__*.html")):
+            book, problem = page.stem.split("__", 1)
+            text = handler.local_page(page)
+            content = handler.problem_parts(page, book, problem)[2]
+            for heading in ("输入", "输出", "样例输入", "样例输出"):
+                with self.subTest(page=page.stem, heading=heading):
+                    self.assertEqual(f"<dt>{heading}</dt>" in content, f"<dt>{heading}</dt>" in text)
+            self.assertNotIn("problem-statistics", content, page.stem)
+        content = handler.problem_parts(ROOT / "data/openjudge/pages/practice__30887.html", "practice", "30887")[2]
+        self.assertIn("ai <= 10^9", content)
+
     def test_codeforces_generated_data_has_twenty_one_distinct_cases(self):
         catalog = json.loads((ROOT / "data/openjudge/catalog.json").read_text(encoding="utf-8"))
         entries = [item for item in catalog["problems"] if item.get("source") == "codeforces"]
