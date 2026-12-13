@@ -273,7 +273,7 @@ def valid(number, text):
 
 import subprocess as _subprocess, sys as _sys, tempfile as _tempfile
 from pathlib import Path as _Path
-REFERENCE='# External reference: http://cs101.openjudge.cn/practice/30204/statistics/\n# Accepted submission: 52203120\n# Source: http://cs101.openjudge.cn/practice/solution/52203120/\n# License: not declared on the submission page; no license is inferred.\n\nn,m=[int(i) for i in input().split()]\nx=[]\ny=[]\nz=[]\nfor i in range(n):\n    query=input().split()\n    x.append(int(query[0]))\n    y.append(int(query[1]))\n    z.append(int(query[0])+int(query[1]))\n\ncount=0\nresult=min(z)\nx.sort()\nsum1=0\nfor i in x:\n    if i<result/2:\n        if sum1+i>m:\n            break\n        sum1+=i\n        count+=1\n    else:\n        break\ncount+=((m-sum1)//result)*2\nrest=(m-sum1)%result\nif rest>=result/2:\n    count+=1\nprint(count)\n'
+REFERENCE="# External reference: http://cs101.openjudge.cn/practice/30204/statistics/\n# Accepted submission: 52203120\n# Source: http://cs101.openjudge.cn/practice/solution/52203120/\n# License: not declared on the submission page; no license is inferred.\n# Modified 2026-12-13: 原提交按剩余能量是否达到最小 x+y 的一半决定再加 1，会在能量不够启动任何核时多算；改为枚举取几个最小的 x\n\nn,m=[int(i) for i in input().split()]\nx=[]\ny=[]\nz=[]\nfor i in range(n):\n    query=input().split()\n    x.append(int(query[0]))\n    y.append(int(query[1]))\n    z.append(int(query[0])+int(query[1]))\n\nresult=min(z)\nx.sort()\ncount=m//result*2\nsum1=0\nfor k,i in enumerate(x,1):\n    sum1+=i\n    if sum1>m:\n        break\n    count=max(count,k+(m-sum1)//result*2)\nprint(count)\n"
 LANGUAGE='Python3'
 NUMBER=30204
 SAMPLE='2 10\n4 1\n3 3\n'
