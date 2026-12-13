@@ -2,6 +2,7 @@
 # Accepted submission: 43186595
 # Source: http://cs101.openjudge.cn/practice/solution/43186595/
 # License: not declared on the submission page; no license is inferred.
+# Modified 2026-12-13: 题面写明质数的正确格式是 2=2，原提交对质数输出 no，已改为输出 p=p
 
 def f(x):
     if x==1:
@@ -23,7 +24,7 @@ for u in input().split(','):
             dic={}
             f(t)
             ans=[]
-            if t==1 or t in dic:
+            if t==1:
                 print('no')
                 continue
             for j in sorted(dic):
