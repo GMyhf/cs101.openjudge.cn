@@ -50,7 +50,8 @@ class RecordsOnlyTests(unittest.TestCase):
         for name in ("judge.py", "collab/input-domains.json", "docs/手册.md",
                      "collab/sub/x.md", "sub/CHANGELOG.md", "新文件.py"):
             with self.subTest(name):
-                self.write("CHANGELOG.md", "新\n")
+                # 内容每轮不同：记录必须真的有改动，才证明是另一个文件拦下来的。
+                self.write("CHANGELOG.md", f"为 {name} 改的\n")
                 self.write(name, "新\n")
                 self.assertFalse(handoff.records_only("HEAD"), "未提交")
                 self.commit()
