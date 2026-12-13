@@ -7,7 +7,7 @@ This file provides guidance to the AI agent when working with code in this repos
 
 ## 闸门与测试
 
-- 提交前必跑 `python3 tools/handoff.py --verify`（全套 unittest + py_compile + 待返工检查 + full_sweep），退出码 0 才算过；CI 跑的就是这一条，job 名叫 `gate`，**不要改名为 `build`**（会与 GitHub Pages 注入的检查重名）。
+- 提交前必跑 `python3 tools/handoff.py --verify`（全套 unittest + py_compile + 待返工检查 + full_sweep），退出码 0 才算过；各步并行跑，查偶发失败加 `--jobs 1`。**例外：只改 `CHANGELOG.md` 或 `collab/*.md` 时不用跑**，先用 `python3 tools/handoff.py --records-only origin/main` 确认（退出码 0 才算；`collab/` 里的 JSON 是判据账本，不在此列）。CI 跑的就是这一条（PR 上同样有这个例外，main 上一律全跑），job 名叫 `gate`，**不要改名为 `build`**（会与 GitHub Pages 注入的检查重名）。
 - 单跑测试用 `python3 -m unittest`。
 - 零第三方依赖（Python 3.10+）。缺 node/gcc/pypy3/.NET/Swift 时用例靠 `@unittest.skipUnless` 跳过，**闸门在只有 Python 的干净克隆上必须是绿的** —— 测试不得依赖被 .gitignore 的抓取数据，判题夹具在已入库的 `tests/fixtures/mirror/`。
 - 新断言要做变异自检：把被测代码改坏，确认用例真的变红。

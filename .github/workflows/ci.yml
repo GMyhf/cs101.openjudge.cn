@@ -34,10 +34,27 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # PR 检出的是合并提交，多取一层父提交，才能比出这个 PR 改了什么。
+          fetch-depth: 2
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      # 只改 CHANGELOG.md / collab/*.md 的 PR 不跑全套闸门，下面的红线检查照跑。
+      # **只对 PR 生效**：main 上一律跑全套，否则 main 红着的时候，
+      # 随手推一条记录就会把它「刷绿」。
+      # 不用 `paths-ignore`：整条工作流不触发时，必需检查 `gate` 会一直挂着，PR 合不了。
+      # 判断出错（含脚本自己报错）一律按「要跑全套」处理。
+      - name: 判断是不是只改了记录
+        id: scope
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && python3 tools/handoff.py --records-only HEAD^1; then
+            echo "records_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "records_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
       # 出问题时先看这一段：哪些用例被跳过完全由这里决定。
       # 一条测试「跳过」和「通过」在结果里长得很像，把清单打出来，
@@ -59,6 +76,7 @@ jobs:
       # 这一条等价于维护者本地交接前跑的那一条：全套 unittest + py_compile
       # + 待返工检查 + full_sweep。退出码 0 才算过。
       - name: 交接闸门（tools/handoff.py --verify）
+        if: steps.scope.outputs.records_only != 'true'
         run: |
           set -o pipefail
           python3 tools/handoff.py --verify 2>&1 | tee gate.log
@@ -68,7 +86,7 @@ jobs:
       # 而 job summary 与注解在公开仓库里是公开可读的。没有这一步，
       # 一个外部贡献者（或任何没有 admin 的人）看到的只有「红了」，看不到红在哪。
       - name: 失败时把闸门输出摊开
-        if: failure()
+        if: failure() && hashFiles('gate.log') != ''
         run: |
           {
             echo '### 闸门失败'

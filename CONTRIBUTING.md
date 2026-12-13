@@ -30,6 +30,7 @@ python3 server.py                      # 起服务，默认 0.0.0.0:8000
 
 `main` 上的必需检查是 **`gate`**（`.github/workflows/ci.yml` 跑的 `tools/handoff.py --verify`）。
 PR 要合进来，`gate` 必须绿，外加维护者 1 次批准。
+只改 `CHANGELOG.md` 或 `collab/*.md` 的 PR，`gate` 会跳过全套测试、只做红线检查；合进 `main` 后仍然全跑。
 **别把这个 job 改名叫 `build`** —— 仓库开着 GitHub Pages，它注入的
 `pages-build-deployment` 里已经有个 job 叫 `build`，重名会让按名字匹配的必需检查失去分辨力。
 （2026-07-30 之前必需检查配的正是那个 `build`，于是闸门在 GitHub 上红了整整一轮没人看见。）

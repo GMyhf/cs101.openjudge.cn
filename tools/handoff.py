@@ -15,15 +15,21 @@
   --range <a..b>  显式 git range，优先级高于 --base
   --out <path>    输出路径，默认 collab/review-input.md
   --verify        附带运行语法验证并写进包里；单独使用（无生成动作时也会生成）
+  --jobs <n>      --verify 同时跑几步，默认核数减一、最多 4；查偶发失败时用 --jobs 1
+  --records-only <ref>  从 ref 到工作区只动了 CHANGELOG.md / collab/*.md 时退出码 0，否则 1
   --stdout        打印到 stdout，不写文件
 
 无 --base/--range 时自动推断：工作区有未提交改动 → 对比 HEAD；否则 → HEAD~1..HEAD。
 只用 Python 标准库 + git，无第三方依赖。移植自 Redmoon 的 tools/handoff.mjs。
 """
 import argparse
+import os
+import re
 import shutil
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -108,13 +114,43 @@ def read_open_items():
     return "\n".join(rows)
 
 
-def run_verify():
-    """运行回归测试，再做 Python/JavaScript 语法检查。"""
+def is_record(path):
+    """只有这些文件算「纯记录」：没有任何测试或扫描读它们的内容来下判断。
+
+    `collab/` 不能整个放行：里面三百多个 JSON 是 `full_sweep` 和单测的账本
+    （`input-domains.json`、`valid-contracts.json`……），改错了只有闸门看得出来。
+    """
+    return path == "CHANGELOG.md" or re.fullmatch(r"collab/[^/]+\.md", path) is not None
+
+
+def records_only(ref):
+    """从 `ref` 到当前工作区（含未提交、未跟踪的文件）是不是只动了纯记录。
+
+    拿不准一律答「不是」：没有改动、git 报错都要跑全套。
+    `--no-renames` 不能省 —— 否则 `judge.py` 改名成 `collab/x.md` 只会报出新名字。
+    """
+    try:
+        changed = git(["diff", "--name-only", "--no-renames", "-z", ref, "--"])
+        changed += "\0" + git(["ls-files", "--others", "--exclude-standard", "-z"])
+    except subprocess.CalledProcessError:
+        return False
+    paths = [path for path in changed.split("\0") if path]
+    return bool(paths) and all(is_record(path) for path in paths)
+
+
+def default_jobs():
+    """留一个核给判题子进程和系统；最多 4 路，再多也快不过最慢的那一步（full_sweep）。"""
+    return max(1, min(4, (os.cpu_count() or 2) - 1))
+
+
+def verify_steps():
+    """闸门的全部步骤。单元测试一个文件一步，好让它们并行跑。"""
+    steps = [["python3", "-m", "unittest", "discover", "-s", "tests", "-p", path.name]
+             for path in sorted((ROOT / "tests").glob("test_*.py"))]
     py_files = sorted(
         str(p.relative_to(ROOT))
         for p in [*ROOT.glob("*.py"), *(ROOT / "scripts").glob("*.py"), *(ROOT / "tools").glob("*.py")]
     )
-    steps = [["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]]
     steps.append(["python3", "-m", "py_compile", *py_files])
     # 跨批次返工欠账：单元测试只验函数本身，验不了「这个仓库里还欠着谁」。
     # round13 的教训——当轮 20 题自检全绿，而上一轮留下的三条返工一组没动，
@@ -132,13 +168,45 @@ def run_verify():
     for asset in sorted((ROOT / "static").glob("*.js")) if (ROOT / "static").is_dir() else []:
         if shutil.which("node"):
             steps.append(["node", "--check", str(asset.relative_to(ROOT))])
-    outputs, ok = [], True
-    for step in steps:
-        proc = subprocess.run(step, cwd=ROOT, capture_output=True, text=True)
-        label = " ".join(step if len(step) < 6 else [*step[:3], f"<{len(py_files)} files>"])
-        outputs.append(f"$ {label}\n{'✅ ok' if proc.returncode == 0 else proc.stdout + proc.stderr}")
-        ok = ok and proc.returncode == 0
-    return ok, "\n".join(outputs)
+    return steps
+
+
+def run_step(step):
+    """跑一步，返回 (是否通过, 输出, 用例数, 跳过数, 秒数)。"""
+    started = time.monotonic()
+    proc = subprocess.run(step, cwd=ROOT, capture_output=True, text=True)
+    output = proc.stdout + proc.stderr
+    ok, ran, skipped = proc.returncode == 0, 0, 0
+    if "unittest" in step:
+        found = re.findall(r"^Ran (\d+) tests? in", output, re.M)
+        ran = int(found[-1]) if found else 0
+        found = re.findall(r"^OK \(.*?skipped=(\d+)", output, re.M)
+        skipped = int(found[-1]) if found else 0
+        # 3.12 之前一条用例都没找到也返回 0，那样整个文件会悄悄漏跑。
+        ok = ok and ran > 0
+    return ok, output, ran, skipped, time.monotonic() - started
+
+
+def run_verify(jobs=None):
+    """并行跑回归测试、语法检查、返工检查和全库横扫；一步不过就算不过。"""
+    steps = verify_steps()
+    # 最慢的先开跑，免得别的都完了还在等它。
+    slow = ("tools/full_sweep.py", "test_server.py", "test_expected_outputs.py", "test_judge.py")
+    rank = {name: index for index, name in enumerate(slow)}
+    order = sorted(range(len(steps)), key=lambda i: rank.get(steps[i][-1], len(slow)))
+    with ThreadPoolExecutor(max_workers=jobs or default_jobs()) as pool:
+        futures = {i: pool.submit(run_step, steps[i]) for i in order}
+        results = [futures[i].result() for i in range(len(steps))]
+    outputs, ran, skipped = [], 0, 0
+    # 没过的排到最后：CI 失败时只摊开日志末尾，夹在中间就看不见了。
+    for step, (ok, output, count, skips, seconds) in sorted(zip(steps, results), key=lambda row: not row[1][0]):
+        label = " ".join(step if len(step) < 9 else [*step[:3], f"<{len(step) - 3} files>"])
+        outputs.append(f"$ {label}\n{f'✅ ok（{seconds:.0f} 秒）' if ok else output + chr(10) + '❌ 未通过'}")
+        ran, skipped = ran + count, skipped + skips
+    failed = [" ".join(step[:8]) for step, result in zip(steps, results) if not result[0]]
+    outputs.append(f"共 {ran} 条用例，跳过 {skipped} 条；"
+                   + (f"{len(failed)} 步未通过：" + "；".join(failed) if failed else "全部步骤通过"))
+    return not failed, "\n".join(outputs)
 
 
 def build(opts, data, verify_result):
@@ -193,12 +261,19 @@ def main():
     parser.add_argument("--range")
     parser.add_argument("--out")
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--jobs", type=int)
+    parser.add_argument("--records-only", metavar="REF")
     parser.add_argument("--stdout", action="store_true")
     opts = parser.parse_args()
 
+    if opts.records_only:
+        only = records_only(opts.records_only)
+        print("只改了记录文件，不用跑全套闸门" if only else "动了记录以外的文件（或无法判断），要跑全套闸门")
+        sys.exit(0 if only else 1)
+
     # 只想跑验证时（无任何生成相关参数）快速返回
     only_verify = opts.verify and not any([opts.to, opts.base, opts.range, opts.out, opts.stdout]) and "--from" not in sys.argv
-    verify_result = run_verify() if opts.verify else None
+    verify_result = run_verify(opts.jobs) if opts.verify else None
     if only_verify:
         ok, out = verify_result
         print(out)
