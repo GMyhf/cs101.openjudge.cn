@@ -1,8 +1,11 @@
 """三题正式绑定；另三题按用户裁定为占位，不再公开或参与判题。"""
 import json
 from pathlib import Path
+import sys
 import unittest
 
+# scripts/ 里的脚本按同目录互相 import；不加这一行，单跑本文件会 ModuleNotFoundError。
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import judge
 import server
 from scripts import index_tests
