@@ -1,4 +1,4 @@
-# CS101 OpenJudge
+# CS101 编程题库与判题服务
 
 [![CI](https://github.com/GMyhf/cs101.openjudge.cn/actions/workflows/ci.yml/badge.svg)](https://github.com/GMyhf/cs101.openjudge.cn/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -14,9 +14,13 @@
 > 网页版由 `python3 tools/build_handbook.py` 从 Markdown 生成，**改完源文要重新构建并提交** ——
 > `tests/test_units.py` 会检查两者是否同步。
 
-CS101 题库镜像与本机判题服务。按 `data/openjudge/catalog.json` 现场核算（2026-09-10），
-当前有 **2,012 条目录记录**，其中 **1,954 条有测试数据**，共 **39,954 组测试数据**；
-目录记录包含不同题库/别名，同一全局题号可能对应多条记录。
+面向计算概论、数据结构与算法课程的自建编程题库与判题服务，网址 <https://jensen.zhengmao.ltd/>。
+按网站首页统计（2026-12-16），当前收录 **1,195 道题**，其中 **1,194 道可判题**，
+共**约 4.3 万组测试数据**，支持 9 种语言。以上均按题目去重：同一道题可能出现在多个题库里，
+只算一次。其中 **597 道题**收录以来没有别的可用测试数据，全部由本项目自产数据补上
+（按 `catalog.json` 的 Git 历史核算）。
+
+题目主要来自 OpenJudge 和 Codeforces，题面版权属各自原作者，见文末[许可](#许可)。
 
 > 2026-07-29 起，`data/openjudge/tests/` 下 `1000-1999` / `2000-2999` / `3000-3682` 三个桶的
 > **非 `*_made/` 目录不再参与判题**：那不是抓来的平台数据，是某人 2008 年的工作目录
@@ -129,14 +133,14 @@ python3 -m unittest
 
 本仓库自身的代码与文档以 MIT 许可发布，见 [LICENSE](LICENSE)。
 
-**`data/openjudge/tests/` 下入库的 506 个 `*_made/` 全部是本项目自己生成的测试数据**
+**`data/openjudge/tests/` 下入库的 `*_made/` 全部是本项目自己生成的测试数据**
 （抓取的真实测试数据不入库，见 `.gitignore`），属于本仓库自身的工作，同样适用 MIT。
 
 不在 MIT 范围内的只有两处：
 
-- **镜像内容**：`data/openjudge/pages/`（题面记录）、`data/openjudge/books/`（OpenJudge
+- **收录的题面与目录**：`data/openjudge/pages/`（题面记录）、`data/openjudge/books/`（OpenJudge
   目录页），以及由它们派生的 `catalog.json` / `test_index.json` / `limits.json`（题目标题与
-  上游统计）。OpenJudge 镜像版权属 cs101.openjudge.cn 原作者；Codeforces 条目保留原题链接，
+  上游统计）。OpenJudge 题面与目录版权属 cs101.openjudge.cn 原作者；Codeforces 条目保留原题链接，
   题面版权属各自原作者。`data/openjudge/producecase_prompt/` 里每份 prompt 也整段嵌了题面。
 - **他人提交的参考实现**：凡文件头写着
   `License: not declared ... no license is inferred` 的源码，都取自 OpenJudge 上
